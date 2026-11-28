@@ -185,40 +185,6 @@ section.on{display:block}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .empty{padding:48px;text-align:center}
 
-/* ---- Login Screen ---- */
-body.locked>.bar,body.locked>.layout,body.locked>.fab{display:none}
-#login{
-  position:fixed;inset:0;z-index:100;background:var(--bg);
-  background-image:radial-gradient(circle at 20% 20%,rgba(37,99,235,.12),transparent 45%),
-                   radial-gradient(circle at 80% 80%,rgba(139,92,246,.12),transparent 45%);
-  display:grid;place-items:center;padding:20px;
-}
-#login[hidden]{display:none}
-.lbox{
-  width:100%;max-width:410px;background:var(--card);border:1px solid var(--line);
-  border-radius:28px;padding:36px 32px;box-shadow:var(--sh2);animation:fadeUp .4s var(--ease);
-}
-.lbox .logo-badge{width:48px;height:48px;border-radius:15px;margin-bottom:16px}
-.lbox h1{margin:0 0 4px;font-size:24px}
-.lbox label{display:block;margin:18px 0 6px;font-size:13px;font-weight:500;color:var(--mute)}
-.pw-wrap{position:relative}
-.lbox input{width:100%;height:48px;font-size:15px;border-radius:14px;background:var(--high)}
-.pw-toggle{
-  position:absolute;right:8px;top:50%;transform:translateY(-50%);
-  width:34px;height:34px;border:0;background:transparent;color:var(--mute);cursor:pointer;
-  border-radius:8px;display:grid;place-items:center;
-}
-.pw-toggle:hover{color:var(--ink);background:var(--hover)}
-.lbtn{
-  width:100%;height:48px;border:0;border-radius:14px;background:var(--pri-grad);color:#fff;
-  font:600 15px 'Inter',sans-serif;margin-top:24px;cursor:pointer;
-  box-shadow:0 8px 20px -4px rgba(37,99,235,.4);transition:transform .15s var(--ease),opacity .2s;
-}
-.lbtn:hover:not(:disabled){transform:translateY(-1px)}
-.lbtn:active:not(:disabled){transform:scale(.98)}
-.lbtn:disabled{opacity:.6;cursor:default}
-#lerr{color:var(--red);font-size:13px;font-weight:500;min-height:20px;margin-top:12px}
-
 /* ---- Responsive ---- */
 @media(max-width:900px){
   .layout{flex-direction:column}
@@ -238,7 +204,7 @@ body.locked>.bar,body.locked>.layout,body.locked>.fab{display:none}
 @media(max-width:640px){
   .bar{position:static;flex-wrap:wrap;height:auto;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 12px}
   .logo{order:1;flex:1;font-size:18px}
-  #install,#signout{order:2}
+  #install{order:2}
   #tz{order:3}
   .search{order:4;flex:1 1 0;min-width:0;max-width:none;margin:0}
   #fCh{order:5;max-width:45%}
@@ -261,29 +227,7 @@ body.locked>.bar,body.locked>.layout,body.locked>.fab{display:none}
 }
 </style>
 </head>
-<body class="locked">
-
-<!-- Login Overlay -->
-<div id="login" hidden>
-  <form class="lbox" id="lf" autocomplete="on">
-    <div class="logo-badge">
-      <svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 12l6.36-6.36"/></svg>
-    </div>
-    <h1>Radar Studio</h1>
-    <div class="mute">Sign in to unlock encrypted analytics</div>
-    <label for="lu">Username</label>
-    <input id="lu" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-    <label for="lp">Password</label>
-    <div class="pw-wrap">
-      <input id="lp" name="password" type="password" autocomplete="current-password" required>
-      <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-      </button>
-    </div>
-    <div id="lerr" role="alert"></div>
-    <button class="lbtn" id="lbtn" type="submit">Sign in</button>
-  </form>
-</div>
+<body>
 
 <!-- Top Navigation Bar -->
 <div class="bar">
@@ -299,9 +243,6 @@ body.locked>.bar,body.locked>.layout,body.locked>.fab{display:none}
   </div>
   <button class="ibtn" id="install" aria-label="Install app" title="Install app">
     <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-  </button>
-  <button class="ibtn" id="signout" aria-label="Sign out" title="Sign out">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
   </button>
   <select id="fCh" aria-label="Channel"></select>
   <div class="seg" id="tz" title="Time zone">
@@ -520,111 +461,25 @@ function draw(){const r=filtered();({overview:overview,content:content,packaging
 function go(t){tab=t;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));draw()}
 
-/* ---------- Authentication & Decryption ---------- */
-const b64d=b=>{
-  // Make URL-safe base64 robust: restore standard alphabet + add missing padding
-  let s=b.replace(/-/g,"+").replace(/_/g,"/");
-  while(s.length%4)s+="=";
-  return Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-};
-const b64e=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-
-function concatBuf(a,b){
-  const out=new Uint8Array(a.length+b.length);
-  out.set(a,0);out.set(b,a.length);
-  return out;
-}
-
-async function deriveKey(user,pass,env){
-  if(!window.crypto?.subtle)throw new Error("INSECURE_CONTEXT");
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(user+"\n"+pass),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey(
-    {name:"PBKDF2",salt:b64d(env.salt),iterations:Number(env.iter)||100000,hash:"SHA-256"},
-    base,
-    {name:"AES-GCM",length:256},
-    true,
-    ["decrypt"]
-  );
-}
-
-async function decryptEnv(key,env){
-  if(!window.crypto?.subtle)throw new Error("INSECURE_CONTEXT");
-  let cipher=b64d(env.ct);
-  if(env.tag)cipher=concatBuf(cipher,b64d(env.tag)); // Support separate GCM auth tag if emitted by Python/Node
-  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(env.iv)},key,cipher);
-  return JSON.parse(new TextDecoder().decode(buf));
-}
-
-function askLogin(env){return new Promise(res=>{
-  $("#login").hidden=false;
-  setTimeout(()=>$("#lu").focus(),50);
-  $("#pwToggle").onclick=()=>{
-    const inp=$("#lp"), btn=$("#pwToggle");
-    const show = inp.type === "password";
-    inp.type = show ? "text" : "password";
-    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
-    // Swap icon: open-eye vs closed-eye
-    btn.innerHTML = show
-      ? '<svg class="ico" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
-      : '<svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-  };
-  $("#lf").onsubmit=async e=>{
-    e.preventDefault();
-    const btn=$("#lbtn"),err=$("#lerr");
-    err.textContent="";btn.disabled=true;btn.textContent="Signing in…";
-    try{
-      const key=await deriveKey($("#lu").value.trim(),$("#lp").value,env);
-      const data=await decryptEnv(key,env);
-      localStorage.setItem("radar_key",b64e(await crypto.subtle.exportKey("raw",key)));
-      $("#login").hidden=true;
-      res({D:data,authed:true});
-    }catch(x){
-      console.error("Auth error:",x);
-      if(x.message==="INSECURE_CONTEXT"){
-        err.textContent="Web Crypto requires HTTPS or localhost.";
-      }else if(x instanceof SyntaxError){
-        err.textContent="Decrypted payload is not valid JSON.";
-      }else{
-        err.textContent="Wrong username or password.";
-      }
-      btn.disabled=false;btn.textContent="Sign in";
-    }
-  }})}
-
+/* ---------- Data Loading ---------- */
 async function loadData(){
-  const r=await fetch("data.enc.json?t="+Date.now(),{cache:"no-store"});
-  if(r.ok){
-    const env=await r.json();
-    const saved=localStorage.getItem("radar_key");
-    if(saved && window.crypto?.subtle){
-      try{
-        const key=await crypto.subtle.importKey("raw",b64d(saved),"AES-GCM",false,["decrypt"]);
-        return{D:await decryptEnv(key,env),authed:true};
-      }catch(e){
-        localStorage.removeItem("radar_key");
-      }
+  for(const path of ["data.json","data.enc.json"]){
+    const r=await fetch(path+"?t="+Date.now(),{cache:"no-store"});
+    if(r.ok){
+      const json=await r.json();
+      if(Array.isArray(json.channels)&&Array.isArray(json.videos))return json;
     }
-    return askLogin(env);
   }
-  const p=await fetch("data.json?t="+Date.now(),{cache:"no-store"});
-  if(!p.ok)throw new Error("NO_DATA");
-  return{D:await p.json(),authed:false};
+  throw new Error("NO_DATA");
 }
 
 async function boot(){
-  let session;
-  try{session=await loadData()}
-  catch(e){
-    document.body.classList.remove("locked");
+  try{
+    D=await loadData();
+  }catch(e){
     $("#app").innerHTML='<div class="card empty"><h2>No data yet</h2>Run the GitHub Action once (Actions tab, Run workflow). This page fills in when the data file appears.</div>';
     $("#updated").textContent="Waiting for first run";
     return;
-  }
-  D=session.D;
-  document.body.classList.remove("locked");
-  if(session.authed){
-    $("#signout").style.display="grid";
-    $("#signout").onclick=()=>{localStorage.removeItem("radar_key");location.reload()};
   }
   $("#updated").textContent="Updated "+ago(D.generated);
   $("#fCh").innerHTML='<option value="">All channels</option>'+D.channels.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
