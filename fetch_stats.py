@@ -86,7 +86,13 @@ def write_csv(path, fields, rows):
 
 
 def parse_dt(s):
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    """Accepts ISO-with-Z and the old '2026-11-28 10:00' format; always returns UTC-aware."""
+    dt = datetime.fromisoformat((s or "").strip().replace(" ", "T", 1).replace("Z", "+00:00"))
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def iso_z(s):
+    return parse_dt(s).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def send_telegram(text):
@@ -339,6 +345,8 @@ def run():
 
     # channel stats -> history
     hist = read_csv(HISTORY_CSV)
+    for h in hist:
+        h["timestamp"] = iso_z(h["timestamp"])
     try:
         stats = yt_get("channels", part="statistics", id=",".join(c["id"] for c in channels)).get("items", [])
     except Exception as exc:
@@ -485,7 +493,8 @@ def run():
     keep_after = (now - timedelta(days=10)).strftime("%Y-%m-%dT")
     snaps = [s for s in snaps if s["timestamp"] >= keep_after]
     write_csv(SNAP_CSV, ["video_id", "timestamp", "views", "likes", "comments"], snaps)
-    state = {v: s for v, s in state.items() if now - parse_dt(s["last_seen"]) <= timedelta(days=30)}
+    state = {v: s for v, s in state.items()
+             if now - parse_dt(s.get("last_seen") or s.get("publishedAt")) <= timedelta(days=30)}
     save_json(STATE_FILE, state)
     save_json(ALERTS_FILE, {"viral": dict(list(a_viral.items())[-800:]),
                             "ab_change": sorted(a_ab)[-500:], "convergence": sorted(a_conv)[-300:]})
@@ -504,7 +513,7 @@ def run():
                     "vph": r["vph"], "vel": r["vel"], "score": r["score"], "tier": r["tier"],
                     "dur": r["dur"], "thumb": r["thumb"]} for r in all_rows],
         "snapshots": snap_map,
-        "history": [{"t": h["timestamp"], "ch": h["channel"], "subs": int(h["subscribers"]),
+        "history": [{"t": iso_z(h["timestamp"]), "ch": h["channel"], "subs": int(h["subscribers"]),
                      "views": int(h["total_views"])} for h in hist],
     })
 
