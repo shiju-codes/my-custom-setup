@@ -22,7 +22,13 @@ def main():
     recs = [c["record"] for c in resolved.values() if c.get("record")]
     tracked = {r["id"] for r in recs}
     if not tracked:
-        print("No resolved channels yet. Run fetch_stats.py first.")
+        if not resolved:
+            print("channels_resolved.json is missing or empty in the repo: the radar workflow has not "
+                  "committed it yet. Run 'Competitor Viral Radar' first and check its commit step.")
+        else:
+            pend = [n for n, c in resolved.items() if c.get("status") != "ok"]
+            print("These channels are unresolved (ambiguous name): " + ", ".join(pend)
+                  + ". Add a handle or channel_id in channels.json, then run the radar again.")
         return
 
     # words that identify the tracked channels themselves: useless as search topics
