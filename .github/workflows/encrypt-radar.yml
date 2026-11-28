@@ -1,0 +1,44 @@
+name: Encrypt Radar Data
+
+on:
+  push:
+    paths:
+      - "data.json"
+      - "build_enc_data.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-enc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install cryptography
+        run: pip install cryptography
+
+      - name: Encrypt data.json to data.enc.json
+        env:
+          RADAR_USER: ${{ secrets.RADAR_USER }}
+          RADAR_PASS: ${{ secrets.RADAR_PASS }}
+        run: python build_enc_data.py
+
+      - name: Commit and push data.enc.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.enc.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update encrypted radar data [skip ci]"
+            git push
+          else
+            echo "No changes to data.enc.json"
+          fi
