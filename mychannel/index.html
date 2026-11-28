@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Channel · Studio Realtime</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../apple-touch-icon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#0f0f0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f8f9fa;--card:#ffffff;--card2:#f1f3f4;--ink:#0f0f0f;--mute:#606060;--line:#e5e7eb;
+  --hover:rgba(0,0,0,.05);--glass:rgba(255,255,255,.86);
+  --yt-blue:#065fd4;--yt-blue-bg:rgba(6,95,212,.1);
+  --yt-red:#cc0000;--yt-green:#0d7d3f;--yt-green-bg:rgba(13,125,63,.12);
+  --yt-amber:#b45309;--yt-amber-bg:rgba(245,158,11,.15);
+  --sh:0 1px 2px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.04);
+  --sh2:0 12px 28px -6px rgba(0,0,0,.14);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f0f0f;--card:#181818;--card2:#212121;--ink:#f1f1f1;--mute:#aaaaaa;--line:#2c2c2c;
+  --hover:rgba(255,255,255,.07);--glass:rgba(24,24,24,.86);
+  --yt-blue:#3ea6ff;--yt-blue-bg:rgba(62,166,255,.15);
+  --yt-red:#ff4e45;--yt-green:#2ba640;--yt-green-bg:rgba(43,166,64,.16);
+  --yt-amber:#fbbf24;--yt-amber-bg:rgba(251,191,36,.16);
+  --sh:0 1px 3px rgba(0,0,0,.45);
+  --sh2:0 14px 32px -6px rgba(0,0,0,.65);
+}}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 14px/1.45 'Inter',-apple-system,BlinkMacSystemFont,Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+
+.ico{width:20px;height:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;display:inline-block;vertical-align:middle}
+
+/* Top Studio Header */
+.top{
+  position:sticky;top:0;z-index:20;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  padding:max(10px,env(safe-area-inset-top)) 16px 10px;
+}
+.top-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em;margin-right:auto}
+.yt-badge{
+  width:34px;height:34px;border-radius:10px;background:var(--yt-red);color:#fff;
+  display:grid;place-items:center;box-shadow:0 4px 12px rgba(204,0,0,.28);
+}
+.ch-pick{
+  display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);
+  border-radius:99px;padding:4px 12px 4px 6px;max-width:240px;
+}
+.ch-pick img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--line)}
+.ch-pick select{
+  background:transparent;border:0;color:var(--ink);font:600 13px 'Inter',sans-serif;
+  padding:0;height:28px;outline:none;max-width:175px;text-overflow:ellipsis;
+}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .15s var(--ease),background .15s;
+}
+.icon-btn:hover{background:var(--card2)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.spinning svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Container */
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+
+/* Channel Hero Banner */
+.hero{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;
+  box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;
+}
+.hero-left{display:flex;align-items:center;gap:14px;min-width:0}
+.hero-left img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none}
+.hero-name{font-size:19px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-sub{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.live-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+  background:var(--yt-blue-bg);color:var(--yt-blue);font-size:12px;font-weight:600;
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yt-blue);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+
+/* Exact KPI Grid */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);
+}
+.kpi-lbl{font-size:12px;font-weight:500;color:var(--mute);display:flex;align-items:center;justify-content:space-between}
+.kpi-val{font-size:26px;font-weight:700;letter-spacing:-.03em;margin:6px 0 4px;line-height:1.15;word-break:break-all}
+.kpi-sub{font-size:12px;color:var(--mute)}
+.up{color:var(--yt-green);font-weight:600}
+.down{color:var(--yt-red);font-weight:600}
+
+/* Studio Two-Column Grid */
+.studio-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--sh);min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-h h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}
+.rt-big{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.chart-box{position:relative;height:210px;margin-top:12px}
+
+/* Latest Video Card */
+.latest-box{display:flex;flex-direction:column;gap:12px}
+.latest-thumb{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--card2);border:1px solid var(--line)}
+.latest-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dur-badge{
+  position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;
+  font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;
+}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.stat-row b{font-size:14px}
+
+/* Filter & Search Bar */
+.toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.chip{
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:99px;padding:7px 14px;font:600 13px 'Inter',sans-serif;cursor:pointer;white-space:nowrap;
+  transition:all .15s var(--ease);
+}
+.chip:hover{background:var(--card2)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search-in{position:relative;flex:1;min-width:210px;max-width:340px}
+.search-in .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mute)}
+.search-in input{
+  width:100%;height:38px;border-radius:99px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink);padding:0 14px 0 36px;font:inherit;outline:none;
+}
+.search-in input:focus{border-color:var(--yt-blue)}
+
+/* Video List (Mobile-First Studio Rows) */
+.vlist{display:flex;flex-direction:column;gap:10px}
+.vitem{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+  display:grid;grid-template-columns:136px minmax(0,1fr) auto;gap:14px;align-items:center;
+  cursor:pointer;transition:transform .15s var(--ease),border-color .15s,box-shadow .15s;
+}
+.vitem:hover{border-color:var(--yt-blue);box-shadow:var(--sh)}
+.vitem:active{transform:scale(.992)}
+.vthumb{position:relative;width:136px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--card2)}
+.vthumb img{width:100%;height:100%;object-fit:cover}
+.vtitle{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
+.vmeta{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vstats{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.vexact{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.vvel{font-size:12px;color:var(--yt-green);font-weight:600}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;background:var(--card2);color:var(--mute)}
+.badge.hot{background:var(--yt-green-bg);color:var(--yt-green)}
+.badge.warn{background:var(--yt-amber-bg);color:var(--yt-amber)}
+
+/* Video Detail Modal / Bottom Sheet */
+.modal-bg{
+  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);
+  display:grid;place-items:center;padding:16px;animation:fadeIn .2s ease;
+}
+.modal-bg[hidden]{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;max-width:640px;max-height:90vh;overflow-y:auto;background:var(--card);
+  border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:var(--sh2);
+}
+.sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.mini-kpi{background:var(--card2);border-radius:14px;padding:12px}
+.mini-kpi span{display:block;font-size:11px;color:var(--mute)}
+.mini-kpi b{display:block;font-size:18px;margin-top:3px;letter-spacing:-.02em}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{
+  flex:1;min-width:130px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2);
+  color:var(--ink);font:600 13px 'Inter',sans-serif;display:inline-flex;align-items:center;justify-content:center;
+  gap:8px;text-decoration:none;cursor:pointer;
+}
+.btn.pri{background:var(--yt-blue);border-color:var(--yt-blue);color:#fff}
+
+/* Bottom Mobile Nav */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+}
+.bnav a,.bnav button{
+  background:none;border:0;color:var(--mute);text-decoration:none;font:600 11px 'Inter',sans-serif;
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 14px;border-radius:12px;cursor:pointer;
+}
+.bnav .on{color:var(--yt-blue)}
+
+/* Login Overlay */
+body.locked>.top,body.locked>.wrap,body.locked>.bnav{display:none}
+#login{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:20px}
+#login[hidden]{display:none}
+.lbox{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;box-shadow:var(--sh2)}
+.lbox input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 14px;font-size:15px;margin-top:6px}
+.lbtn{width:100%;height:46px;border:0;border-radius:12px;background:var(--yt-red);color:#fff;font:600 15px 'Inter',sans-serif;margin-top:20px;cursor:pointer}
+#lerr{color:var(--yt-red);font-size:13px;min-height:18px;margin-top:10px}
+
+@media(max-width:860px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studio-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .kpi-val{font-size:21px}
+  .vitem{grid-template-columns:108px minmax(0,1fr);gap:10px}
+  .vthumb{width:108px}
+  .vstats{grid-column:1 / -1;flex-direction:row;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line)}
+  .sheet-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- Login Screen -->
+<div id="login" hidden>
+  <form class="lbox" id="lf">
+    <div class="yt-badge" style="width:44px;height:44px;margin-bottom:14px">
+      <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <h1 style="margin:0 0 4px;font-size:22px">My Channel Studio</h1>
+    <div style="color:var(--mute);font-size:13px">Sign in to view exact realtime analytics</div>
+    <label style="display:block;margin-top:16px;font-size:12px;color:var(--mute)">Username
+      <input id="lu" type="text" autocomplete="username" autocapitalize="none" required>
+    </label>
+    <label style="display:block;margin-top:14px;font-size:12px;color:var(--mute)">Password
+      <input id="lp" type="password" autocomplete="current-password" required>
+    </label>
+    <div id="lerr" role="alert"></div>
+    <button class="lbtn" id="lbtn" type="submit">Unlock Studio</button>
+  </form>
+</div>
+
+<!-- Top Bar -->
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="yt-badge">
+        <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <span>Studio</span>
+    </div>
+    <div class="ch-pick">
+      <img id="chAvatar" src="" alt="">
+      <select id="chSelect" aria-label="Select channel"></select>
+    </div>
+    <button class="icon-btn" id="pinBtn" title="Set as default My Channel" aria-label="Pin default channel">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+    </button>
+    <button class="icon-btn" id="refreshBtn" title="Refresh exact counts" aria-label="Refresh">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="wrap" id="mainWrap">
+  <!-- Channel Hero -->
+  <section class="hero">
+    <div class="hero-left">
+      <img id="heroImg" src="" alt="">
+      <div style="min-width:0">
+        <div class="hero-name" id="heroName">Loading…</div>
+        <div class="hero-sub">
+          <span class="live-pill"><span class="dot"></span> Realtime</span>
+          <span id="syncLabel">Synced just now</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="chip" id="autoToggle" title="Auto-refresh every 60s">Auto-sync: ON</button>
+      <a class="chip" id="openYtStudio" href="https://studio.youtube.com" target="_blank" rel="noopener" style="text-decoration:none">YT Studio ↗</a>
+    </div>
+  </section>
+
+  <!-- Exact Count KPI Cards -->
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-lbl"><span>Exact Subscribers</span></div>
+      <div class="kpi-val" id="kSubs">0</div>
+      <div class="kpi-sub" id="kSubsDelta">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl"><span>Total Channel Views</span></div>
+      <div class="kpi-val" id="kViews">0</div>
+      <div class="kpi-sub" id="kViewsDelta">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl"><span>Realtime (48 Hours)</span></div>
+      <div class="kpi-val" id="kRt48">0</div>
+      <div class="kpi-sub" id="kRt1h">0 views in last hour</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl"><span>Tracked Videos</span></div>
+      <div class="kpi-val" id="kVids">0</div>
+      <div class="kpi-sub" id="kAvgViews">Avg 0 views / video</div>
+    </div>
+  </section>
+
+  <!-- Realtime 48h Panel + Latest Video Performance -->
+  <section class="studio-grid">
+    <div class="card">
+      <div class="card-h">
+        <div>
+          <h2>Realtime · Last 48 hours</h2>
+          <div style="font-size:12px;color:var(--mute)">Hourly view velocity across tracked uploads</div>
+        </div>
+        <div style="text-align:right">
+          <div class="rt-big" id="rtHeadline">0</div>
+          <div style="font-size:11px;color:var(--yt-green);font-weight:600">EXACT VIEWS (48H)</div>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="rtChart"></canvas></div>
+      <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <div style="font-size:12px;font-weight:600;color:var(--mute);margin-bottom:8px">TOP CONTENT IN LAST 48 HOURS</div>
+        <div id="rtTopList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h2>Latest video performance</h2>
+        <span class="badge" id="latRankBadge">#1 of 10</span>
+      </div>
+      <div id="latestPanel" class="latest-box"></div>
+    </div>
+  </section>
+
+  <!-- Video Library with Exact Counts -->
+  <section>
+    <div class="toolbar">
+      <div class="chips" id="fmtChips">
+        <button class="chip on" data-fmt="">All</button>
+        <button class="chip" data-fmt="SHORT">Shorts</button>
+        <button class="chip" data-fmt="LONG">Videos</button>
+      </div>
+      <div class="chips" id="sortChips">
+        <button class="chip on" data-sort="vel">Realtime (Now/h)</button>
+        <button class="chip" data-sort="pub">Latest</button>
+        <button class="chip" data-sort="views">Exact Views</button>
+        <button class="chip" data-sort="score">Outlier</button>
+      </div>
+      <div class="search-in">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="vSearch" type="search" placeholder="Filter your videos…">
+      </div>
+    </div>
+    <div class="vlist" id="videoList"></div>
+  </section>
+</main>
+
+<!-- Video Deep-Dive Modal -->
+<div class="modal-bg" id="vModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <h2 id="mTitle" style="margin:0;font-size:17px;line-height:1.35">Video Analytics</h2>
+      <button class="icon-btn" id="mClose" aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="mMeta" style="font-size:12px;color:var(--mute);margin-top:4px"></div>
+    <div class="sheet-grid" id="mStats"></div>
+    <div style="font-size:12px;font-weight:600;color:var(--mute);margin-top:8px">EXACT VIEW GROWTH CURVE</div>
+    <div class="chart-box" style="height:190px"><canvas id="mChart"></canvas></div>
+    <div class="actions" id="mActions"></div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bnav">
+  <a href="../index.html">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 12l6.36-6.36"/></svg>
+    <span>Radar Home</span>
+  </a>
+  <button class="on" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    <span>My Channel</span>
+  </button>
+  <button onclick="$('#vSearch').focus()">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <span>Search</span>
+  </button>
+</nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const exact=n=>Math.round(Number(n)||0).toLocaleString("en-IN");
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ago=iso=>{
+  const m=(Date.now()-new Date(iso))/6e4;
+  if(m<1)return"Just now";
+  if(m<60)return`${Math.floor(m)}m ago`;
+  if(m<2880)return`${Math.floor(m/60)}h ago`;
+  return`${Math.floor(m/1440)}d ago`;
+};
+
+let D=null,curCh="",fmtFilter="",sortBy="vel",autoSync=true,syncTimer=null,rtChart=null,mChart=null;
+
+/* ---- Crypto / Auth (Shared with root Radar Studio) ---- */
+const b64d=b=>Uint8Array.from(atob(b.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const b64e=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+function concatBuf(a,b){const o=new Uint8Array(a.length+b.length);o.set(a,0);o.set(b,a.length);return o}
+
+async function deriveKey(user,pass,env){
+  if(!window.crypto?.subtle)throw new Error("INSECURE_CONTEXT");
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(user+"\n"+pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(env.salt),iterations:Number(env.iter)||100000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
+}
+async function decryptEnv(key,env){
+  let cipher=b64d(env.ct);
+  if(env.tag)cipher=concatBuf(cipher,b64d(env.tag));
+  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(env.iv)},key,cipher);
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+function askLogin(env){return new Promise(res=>{
+  $("#login").hidden=false;
+  $("#lf").onsubmit=async e=>{
+    e.preventDefault();
+    const btn=$("#lbtn"),err=$("#lerr");
+    err.textContent="";btn.disabled=true;btn.textContent="Unlocking…";
+    try{
+      const key=await deriveKey($("#lu").value.trim(),$("#lp").value,env);
+      const data=await decryptEnv(key,env);
+      localStorage.setItem("radar_key",b64e(await crypto.subtle.exportKey("raw",key)));
+      $("#login").hidden=true;res(data);
+    }catch(x){
+      err.textContent=x.message==="INSECURE_CONTEXT"?"Requires HTTPS or localhost.":"Wrong username or password.";
+      btn.disabled=false;btn.textContent="Unlock Studio";
+    }
+  };
+})}
+
+async function fetchData(){
+  // Look in parent directory (../data.enc.json) since this page lives at /mychannel/
+  const r=await fetch("../data.enc.json?t="+Date.now(),{cache:"no-store"});
+  if(r.ok){
+    const env=await r.json();
+    const saved=localStorage.getItem("radar_key");
+    if(saved && window.crypto?.subtle){
+      try{
+        const key=await crypto.subtle.importKey("raw",b64d(saved),"AES-GCM",false,["decrypt"]);
+        return await decryptEnv(key,env);
+      }catch(e){localStorage.removeItem("radar_key")}
+    }
+    return askLogin(env);
+  }
+  const p=await fetch("../data.json?t="+Date.now(),{cache:"no-store"});
+  if(!p.ok)throw new Error("NO_DATA");
+  return await p.json();
+}
+
+/* ---- Build 48-Hour Hourly Realtime Buckets from Snapshots ---- */
+function computeRealtime48h(vids){
+  const now=Date.now();
+  const buckets=new Array(48).fill(0);
+  const perVideo48={};
+  const perVideo1h={};
+
+  vids.forEach(v=>{
+    const snaps=D.snapshots?.[v.id]||[];
+    let gained48=0,gained1=0;
+    if(snaps.length>=2){
+      for(let i=1;i<snaps.length;i++){
+        const t0=new Date(snaps[i-1][0]).getTime();
+        const t1=new Date(snaps[i][0]).getTime();
+        const dv=Math.max(0,(snaps[i][1]||0)-(snaps[i-1][1]||0));
+        const ageHrs=(now-t1)/36e5;
+        if(ageHrs>=0 && ageHrs<48 && dv>0){
+          const idx=47-Math.floor(ageHrs);
+          if(idx>=0 && idx<48)buckets[idx]+=dv;
+          gained48+=dv;
+          if(ageHrs<1.25)gained1+=dv;
+        }
+      }
+    }else if(v.age<=48){
+      // Fallback if newly uploaded video only has 1 snapshot so far
+      const idx=Math.max(0,Math.min(47,47-Math.floor(v.age)));
+      buckets[idx]+=v.views;
+      gained48=v.views;
+      gained1=v.vel||0;
+    }
+    perVideo48[v.id]=gained48;
+    perVideo1h[v.id]=gained1||(v.vel||0);
+  });
+
+  return{
+    buckets,
+    total48:buckets.reduce((a,b)=>a+b,0),
+    last1h:buckets[47]+buckets[46],
+    perVideo48,
+    perVideo1h
+  };
+}
+
+function render(){
+  if(!D)return;
+  const chObj=D.channels.find(c=>c.name===curCh)||D.channels[0];
+  if(!chObj)return;
+  curCh=chObj.name;
+
+  // Header & Hero
+  $("#chAvatar").src=chObj.thumb||"";
+  $("#heroImg").src=chObj.thumb||"";
+  $("#heroName").textContent=chObj.title||chObj.name;
+  $("#syncLabel").textContent="Data updated "+ago(D.generated);
+  $("#openYtStudio").href=`https://studio.youtube.com/channel/${encodeURIComponent(chObj.id)}`;
+
+  const pinned=localStorage.getItem("my_default_channel");
+  $("#pinBtn").style.borderColor=pinned===curCh?"var(--yt-blue)":"var(--line)";
+  $("#pinBtn").style.color=pinned===curCh?"var(--yt-blue)":"var(--ink)";
+
+  const vids=D.videos.filter(v=>v.ch===curCh);
+  const hist=D.history.filter(h=>h.ch===curCh);
+  const rt=computeRealtime48h(vids);
+
+  // Exact KPIs
+  const totalViews=hist.length?hist.at(-1).views:vids.reduce((a,v)=>a+v.views,0);
+  const prevHist=hist.filter(h=>new Date(h.t)<=Date.now()-7*864e5).at(-1)||hist[0];
+  const subDelta=hist.length>1?(hist.at(-1).subs-prevHist.subs):0;
+  const viewDelta=hist.length>1?(hist.at(-1).views-prevHist.views):0;
+
+  $("#kSubs").textContent=exact(chObj.subs);
+  $("#kSubsDelta").innerHTML=hist.length>1
+    ?`<span class="${subDelta>=0?"up":"down"}">${subDelta>=0?"+":""}${exact(subDelta)}</span> in last 7 days`
+    :"Exact subscriber count";
+
+  $("#kViews").textContent=exact(totalViews);
+  $("#kViewsDelta").innerHTML=hist.length>1
+    ?`<span class="up">+${exact(viewDelta)}</span> in last 7 days`
+    :"Exact cumulative views";
+
+  $("#kRt48").textContent=exact(rt.total48);
+  $("#kRt1h").textContent=`+${exact(Math.round(rt.last1h))} views in last ~2 hours`;
+
+  $("#kVids").textContent=exact(vids.length);
+  const avgV=vids.length?Math.round(vids.reduce((a,v)=>a+v.views,0)/vids.length):0;
+  $("#kAvgViews").textContent=`Avg ${exact(avgV)} views / video`;
+
+  // Realtime 48h Chart
+  $("#rtHeadline").textContent=exact(rt.total48);
+  rtChart?.destroy();
+  const labels=Array.from({length:48},(_,i)=>i===47?"Now":i===23?"-24h":i===0?"-48h":`-${47-i}h`);
+  rtChart=new Chart($("#rtChart"),{
+    type:"bar",
+    data:{
+      labels,
+      datasets:[{
+        label:"Exact Views",
+        data:rt.buckets,
+        backgroundColor:css("--yt-blue"),
+        borderRadius:3,
+        barPercentage:.82
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c=>` ${exact(c.raw)} exact views`}}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:false,callback:(v,i)=>i===0||i===23||i===47?labels[i]:""}},
+        y:{beginAtZero:true,border:{display:false},ticks:{color:css("--mute"),callback:v=>exact(v)}}
+      }
+    }
+  });
+
+  // Top Content in Last 48h
+  const topRt=[...vids]
+    .map(v=>({...v,g48:rt.perVideo48[v.id]||0}))
+    .sort((a,b)=>(b.g48-a.g48)||((b.vel||0)-(a.vel||0)))
+    .slice(0,3);
+
+  $("#rtTopList").innerHTML=topRt.length?topRt.map(v=>`
+    <div onclick="openVideo('${esc(v.id)}')" style="display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer">
+      <img src="${esc(v.thumb)}" alt="" style="width:68px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;flex:none;background:var(--card2)">
+      <div style="min-width:0;flex:1;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.title)}</div>
+      <div style="text-align:right;flex:none">
+        <div style="font-weight:700;font-size:13px">${exact(v.g48>0?v.g48:v.views)}</div>
+        <div style="font-size:11px;color:var(--yt-green)">+${exact(v.vel||0)}/h</div>
+      </div>
+    </div>
+  `).join(""):'<div style="color:var(--mute);font-size:13px">No realtime activity recorded yet.</div>';
+
+  // Latest Video Performance
+  const sortedByViews=[...vids].sort((a,b)=>b.views-a.views);
+  const latest=[...vids].sort((a,b)=>new Date(b.pub)-new Date(a.pub))[0];
+  if(latest){
+    const rank=sortedByViews.findIndex(x=>x.id===latest.id)+1;
+    $("#latRankBadge").textContent=`#${rank} of ${vids.length}`;
+    $("#latestPanel").innerHTML=`
+      <div class="latest-thumb" onclick="openVideo('${esc(latest.id)}')" style="cursor:pointer">
+        <img src="${esc(latest.thumb)}" alt="">
+        <span class="dur-badge">${latest.fmt} · ${ago(latest.pub)}</span>
+      </div>
+      <div style="font-weight:700;font-size:15px;line-height:1.35">${esc(latest.title)}</div>
+      <div>
+        <div class="stat-row"><span style="color:var(--mute)">Ranking by views</span><b>${rank} of ${vids.length}</b></div>
+        <div class="stat-row"><span style="color:var(--mute)">Exact Views</span><b>${exact(latest.views)}</b></div>
+        <div class="stat-row"><span style="color:var(--mute)">Current Velocity</span><b class="up">+${exact(latest.vel||0)} / hr</b></div>
+        <div class="stat-row"><span style="color:var(--mute)">Exact Likes</span><b>${exact(latest.likes||0)}</b></div>
+        <div class="stat-row"><span style="color:var(--mute)">Outlier Multiplier</span><b>${latest.score}x channel avg</b></div>
+      </div>
+    `;
+  }else{
+    $("#latestPanel").innerHTML='<div style="color:var(--mute)">No videos found for this channel.</div>';
+  }
+
+  // Filter & Render Full Exact Video List
+  const q=$("#vSearch").value.trim().toLowerCase();
+  let list=vids.filter(v=>(!fmtFilter||v.fmt===fmtFilter)&&(!q||v.title.toLowerCase().includes(q)));
+  list.sort((a,b)=>{
+    if(sortBy==="pub")return new Date(b.pub)-new Date(a.pub);
+    if(sortBy==="views")return b.views-a.views;
+    if(sortBy==="score")return b.score-a.score;
+    return (b.vel||0)-(a.vel||0);
+  });
+
+  $("#videoList").innerHTML=list.length?list.map(v=>{
+    const badgeCls=v.score>=2?"hot":v.score>=1.3?"warn":"";
+    return `
+    <article class="vitem" onclick="openVideo('${esc(v.id)}')">
+      <div class="vthumb">
+        <img src="${esc(v.thumb)}" alt="" loading="lazy">
+        <span class="dur-badge">${v.fmt}</span>
+      </div>
+      <div style="min-width:0">
+        <div class="vtitle">${esc(v.title)}</div>
+        <div class="vmeta">
+          <span>${ago(v.pub)}</span>
+          <span>·</span>
+          <span>${exact(v.likes||0)} likes</span>
+          <span class="badge ${badgeCls}">${v.score}x</span>
+        </div>
+      </div>
+      <div class="vstats">
+        <div class="vexact">${exact(v.views)} <span style="font-size:11px;font-weight:500;color:var(--mute)">views</span></div>
+        <div class="vvel">+${exact(v.vel||0)} views/hr</div>
+      </div>
+    </article>`;
+  }).join(""):'<div class="card" style="text-align:center;color:var(--mute)">No videos match your filter.</div>';
+}
+
+/* ---- Deep-Dive Video Modal ---- */
+window.openVideo=function(id){
+  const v=D?.videos.find(x=>x.id===id);
+  if(!v)return;
+  $("#mTitle").textContent=v.title;
+  $("#mMeta").textContent=`Published ${new Date(v.pub).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} · ${v.fmt}`;
+  const likeRate=v.views?((v.likes||0)/v.views*100).toFixed(2):"0.00";
+  $("#mStats").innerHTML=`
+    <div class="mini-kpi"><span>Exact Views</span><b>${exact(v.views)}</b></div>
+    <div class="mini-kpi"><span>Realtime Speed</span><b style="color:var(--yt-green)">+${exact(v.vel||0)}/h</b></div>
+    <div class="mini-kpi"><span>Avg Since Upload</span><b>${exact(v.vph)}/h</b></div>
+    <div class="mini-kpi"><span>Exact Likes</span><b>${exact(v.likes||0)}</b></div>
+    <div class="mini-kpi"><span>Like-to-View Ratio</span><b>${likeRate}%</b></div>
+    <div class="mini-kpi"><span>Outlier Score</span><b>${v.score}x</b></div>
+  `;
+
+  const snaps=(D.snapshots?.[id]||[]).slice(-60);
+  mChart?.destroy();
+  mChart=new Chart($("#mChart"),{
+    type:"line",
+    data:{
+      labels:snaps.map(s=>new Date(s[0]).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})),
+      datasets:[{
+        label:"Exact Views",
+        data:snaps.map(s=>s[1]),
+        borderColor:css("--yt-blue"),
+        backgroundColor:css("--yt-blue-bg"),
+        fill:true,tension:.25,pointRadius:2
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${exact(c.raw)} views`}}},
+      scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>exact(v)}}}
+    }
+  });
+
+  const url=`https://youtu.be/${encodeURIComponent(v.id)}`;
+  const studioUrl=`https://studio.youtube.com/video/${encodeURIComponent(v.id)}/analytics/tab-overview/period-default`;
+  $("#mActions").innerHTML=`
+    <a class="btn pri" href="${studioUrl}" target="_blank" rel="noopener">YT Studio Analytics ↗</a>
+    <a class="btn" href="${url}" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+    <button class="btn" id="copyUrlBtn">Copy Link</button>
+  `;
+  $("#copyUrlBtn").onclick=()=>{
+    navigator.clipboard?.writeText(url);
+    $("#copyUrlBtn").textContent="Copied!";
+    setTimeout(()=>$("#copyUrlBtn").textContent="Copy Link",1500);
+  };
+  $("#vModal").hidden=false;
+};
+
+$("#mClose").onclick=()=>$("#vModal").hidden=true;
+$("#vModal").onclick=e=>{if(e.target.id==="vModal")$("#vModal").hidden=true};
+
+async function sync(manual=false){
+  const btn=$("#refreshBtn");
+  if(manual)btn.classList.add("spinning");
+  try{
+    D=await fetchData();
+    document.body.classList.remove("locked");
+    const sel=$("#chSelect");
+    const pinned=localStorage.getItem("my_default_channel");
+    // Auto-select pinned channel, or look for Y2K'Torllz, or default to first channel
+    if(!curCh){
+      const match=D.channels.find(c=>c.name===pinned)
+        ||D.channels.find(c=>/y2k|torllz|trollz/i.test(c.name+c.title))
+        ||D.channels[0];
+      curCh=match?.name||"";
+    }
+    sel.innerHTML=D.channels.map(c=>`<option value="${esc(c.name)}" ${c.name===curCh?"selected":""}>${esc(c.title||c.name)}</option>`).join("");
+    render();
+  }catch(e){
+    document.body.classList.remove("locked");
+    $("#mainWrap").innerHTML='<div class="card" style="text-align:center;padding:40px"><h2>Waiting for analytics data</h2><p style="color:var(--mute)">Make sure <code>data.enc.json</code> or <code>data.json</code> exists in the root directory.</p></div>';
+  }finally{
+    setTimeout(()=>btn.classList.remove("spinning"),450);
+  }
+}
+
+$("#chSelect").onchange=e=>{curCh=e.target.value;render()};
+$("#pinBtn").onclick=()=>{
+  localStorage.setItem("my_default_channel",curCh);
+  render();
+};
+$("#refreshBtn").onclick=()=>sync(true);
+$("#vSearch").oninput=render;
+
+$("#fmtChips").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  fmtFilter=b.dataset.fmt;
+  $("#fmtChips").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+};
+$("#sortChips").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  sortBy=b.dataset.sort;
+  $("#sortChips").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+};
+$("#autoToggle").onclick=()=>{
+  autoSync=!autoSync;
+  $("#autoToggle").textContent=`Auto-sync: ${autoSync?"ON":"OFF"}`;
+};
+
+setInterval(()=>{if(autoSync && !document.hidden)sync(false)},60000);
+sync(false);
+</script>
+</body>
+</html>
