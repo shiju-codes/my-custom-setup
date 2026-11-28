@@ -46,7 +46,6 @@ body{
 
 .ico{width:20px;height:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;display:inline-block;vertical-align:middle}
 
-/* Top Studio Header */
 .top{
   position:sticky;top:0;z-index:20;
   background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
@@ -73,10 +72,8 @@ body{
 .icon-btn.spinning svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* Container */
 .wrap{max-width:1180px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
 
-/* Channel Hero Banner */
 .hero{
   background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;
   box-shadow:var(--sh);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;
@@ -92,7 +89,6 @@ body{
 .dot{width:8px;height:8px;border-radius:50%;background:var(--yt-blue);animation:pulse 1.8s infinite}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
 
-/* Exact KPI Grid */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .kpi{
   background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--sh);
@@ -103,7 +99,6 @@ body{
 .up{color:var(--yt-green);font-weight:600}
 .down{color:var(--yt-red);font-weight:600}
 
-/* Studio Two-Column Grid */
 .studio-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--sh);min-width:0}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -111,7 +106,6 @@ body{
 .rt-big{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
 .chart-box{position:relative;height:210px;margin-top:12px}
 
-/* Latest Video Card */
 .latest-box{display:flex;flex-direction:column;gap:12px}
 .latest-thumb{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--card2);border:1px solid var(--line)}
 .latest-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -122,7 +116,6 @@ body{
 .stat-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
 .stat-row b{font-size:14px}
 
-/* Filter & Search Bar */
 .toolbar{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   margin-bottom:12px;
@@ -143,7 +136,6 @@ body{
 }
 .search-in input:focus{border-color:var(--yt-blue)}
 
-/* Video List (Mobile-First Studio Rows) */
 .vlist{display:flex;flex-direction:column;gap:10px}
 .vitem{
   background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
@@ -163,7 +155,6 @@ body{
 .badge.hot{background:var(--yt-green-bg);color:var(--yt-green)}
 .badge.warn{background:var(--yt-amber-bg);color:var(--yt-amber)}
 
-/* Video Detail Modal / Bottom Sheet */
 .modal-bg{
   position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);
   display:grid;place-items:center;padding:16px;animation:fadeIn .2s ease;
@@ -186,7 +177,6 @@ body{
 }
 .btn.pri{background:var(--yt-blue);border-color:var(--yt-blue);color:#fff}
 
-/* Bottom Mobile Nav */
 .bnav{
   position:fixed;bottom:0;left:0;right:0;z-index:20;
   background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
@@ -214,7 +204,6 @@ body{
 </head>
 <body>
 
-<!-- Top Bar -->
 <header class="top">
   <div class="top-in">
     <div class="brand">
@@ -233,9 +222,7 @@ body{
   </div>
 </header>
 
-<!-- Main Content -->
 <main class="wrap" id="mainWrap">
-  <!-- Channel Hero -->
   <section class="hero">
     <div class="hero-left">
       <img id="heroImg" src="" alt="">
@@ -253,7 +240,6 @@ body{
     </div>
   </section>
 
-  <!-- Exact Count KPI Cards -->
   <section class="kpis">
     <div class="kpi">
       <div class="kpi-lbl"><span>Exact Subscribers</span></div>
@@ -277,7 +263,6 @@ body{
     </div>
   </section>
 
-  <!-- Realtime 48h Panel + Latest Video Performance -->
   <section class="studio-grid">
     <div class="card">
       <div class="card-h">
@@ -306,7 +291,6 @@ body{
     </div>
   </section>
 
-  <!-- Video Library with Exact Counts -->
   <section>
     <div class="toolbar">
       <div class="chips" id="fmtChips">
@@ -329,7 +313,6 @@ body{
   </section>
 </main>
 
-<!-- Video Deep-Dive Modal -->
 <div class="modal-bg" id="vModal" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
@@ -346,7 +329,6 @@ body{
   </div>
 </div>
 
-<!-- Bottom Nav -->
 <nav class="bnav">
   <a href="../index.html">
     <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
@@ -363,7 +345,6 @@ body{
 </nav>
 
 <script>
-// JSON file containing only { "channelId": "UC..." } (or "id")
 const CHANNEL_ID_JSON = "mychannel.json";
 
 const $=s=>document.querySelector(s);
@@ -381,39 +362,52 @@ const ago=iso=>{
 
 let D=null,fmtFilter="",sortBy="pub",autoSync=true,rtChart=null,mChart=null;
 
-async function fetchFeedFallback(channelId){
-  if(!channelId)return null;
-  try{
-    const feedUrl=`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
-    const r=await fetch(feedUrl,{cache:"no-store"});
-    if(!r.ok)return null;
-    const xmlText=await r.text();
-    const doc=new DOMParser().parseFromString(xmlText,"application/xml");
-    const authorName=doc.querySelector("feed > author > name")?.textContent?.trim()||channelId;
-    const entries=[...doc.querySelectorAll("feed > entry")];
-    const videos=entries.map(en=>{
-      const vid=en.getElementsByTagName("yt:videoId")[0]?.textContent?.trim()||"";
-      const title=en.querySelector("entry > title")?.textContent?.trim()||"Untitled";
-      const pub=en.querySelector("entry > published")?.textContent?.trim()||"";
-      const thumb=en.getElementsByTagName("media:thumbnail")[0]?.getAttribute("url")
-        ||(vid?`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`:"");
-      const age=pub?Math.max(1,Math.round((Date.now()-new Date(pub))/36e5)):24;
-      const isShort=/#shorts?\b/i.test(title);
-      return{
-        id:vid,title,thumb,fmt:isShort?"SHORT":"LONG",pub,age,
-        views:0,likes:0,vph:0,vel:0,score:1
-      };
-    });
+function parseFeedXml(xmlText,channelId){
+  if(!xmlText)return null;
+  const doc=new DOMParser().parseFromString(xmlText,"application/xml");
+  if(doc.querySelector("parsererror"))return null;
+  const authorName=doc.querySelector("feed > author > name")?.textContent?.trim()||channelId;
+  const entries=[...doc.querySelectorAll("feed > entry")];
+  if(!entries.length && !doc.querySelector("feed"))return null;
+  const videos=entries.map(en=>{
+    const vid=en.getElementsByTagName("yt:videoId")[0]?.textContent?.trim()||"";
+    const title=en.getElementsByTagName("entry > title")[0]?.textContent?.trim()||"Untitled";
+    const pub=en.getElementsByTagName("entry > published")[0]?.textContent?.trim()||"";
+    const thumb=en.getElementsByTagName("media:thumbnail")[0]?.getAttribute("url")
+      ||(vid?`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`:"");
+    const age=pub?Math.max(1,Math.round((Date.now()-new Date(pub))/36e5)):24;
+    const isShort=/#shorts?\b/i.test(title);
     return{
-      generated:new Date().toISOString(),
-      channel:{id:channelId,name:authorName,title:authorName,thumb:"",subs:0},
-      videos,
-      history:[],
-      snapshots:{}
+      id:vid,title,thumb,fmt:isShort?"SHORT":"LONG",pub,age,
+      views:0,likes:0,vph:0,vel:0,score:1
     };
-  }catch(_){
-    return null;
+  }).filter(v=>v.id);
+  return{
+    generated:new Date().toISOString(),
+    channel:{id:channelId,name:authorName,title:authorName,thumb:"",subs:0},
+    videos,
+    history:[],
+    snapshots:{}
+  };
+}
+
+async function fetchFeedViaProxies(channelId){
+  const rawUrl=`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
+  const endpoints=[
+    rawUrl,
+    `https://corsproxy.io/?${encodeURIComponent(rawUrl)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(rawUrl)}`
+  ];
+  for(const url of endpoints){
+    try{
+      const r=await fetch(url,{cache:"no-store"});
+      if(!r.ok)continue;
+      const txt=await r.text();
+      const parsed=parseFeedXml(txt,channelId);
+      if(parsed)return parsed;
+    }catch(_){}
   }
+  return null;
 }
 
 async function fetchData(){
@@ -423,7 +417,6 @@ async function fetchData(){
   const targetId=(cfg.channelId||cfg.id||cfg.channel?.id||"").trim();
   if(!targetId)throw new Error("MISSING_CHANNEL_ID");
 
-  // Look up full channel + video + history + snapshot details from root data.json if available
   let root=null;
   try{
     const rootRes=await fetch(`../data.json?t=${Date.now()}`,{cache:"no-store"});
@@ -433,19 +426,22 @@ async function fetchData(){
     }
   }catch(_){}
 
-  const chMatch=root?.channels?.find(c=>c.id===targetId||c.name===targetId||c.title===targetId);
+  const chMatch=root?.channels?.find(c=>
+    [c.id,c.channelId,c.name,c.title].filter(Boolean).includes(targetId)
+  );
   if(chMatch){
-    const chKey=chMatch.name;
-    const chVids=root.videos.filter(v=>v.ch===chKey);
-    const chHist=root.history.filter(h=>h.ch===chKey);
+    const keys=new Set([chMatch.name,chMatch.id,chMatch.channelId,targetId].filter(Boolean));
+    const chVids=root.videos.filter(v=>keys.has(v.ch)||keys.has(v.channelId)||keys.has(v.chId));
+    const chHist=root.history.filter(h=>keys.has(h.ch)||keys.has(h.channelId));
     const snaps={};
     chVids.forEach(v=>{if(root.snapshots?.[v.id])snaps[v.id]=root.snapshots[v.id];});
     return{
       generated:root.generated||new Date().toISOString(),
       channel:{
         ...chMatch,
-        title:cfg.title||chMatch.title||chMatch.name,
-        name:cfg.name||chMatch.name
+        id:chMatch.id||targetId,
+        title:cfg.title||chMatch.title||chMatch.name||targetId,
+        name:cfg.name||chMatch.name||targetId
       },
       videos:chVids,
       history:chHist,
@@ -453,8 +449,7 @@ async function fetchData(){
     };
   }
 
-  // Fallback to public YouTube RSS feed if channel is not in data.json
-  const feedData=await fetchFeedFallback(targetId);
+  const feedData=await fetchFeedViaProxies(targetId);
   if(feedData){
     feedData.channel.title=cfg.title||feedData.channel.title;
     feedData.channel.name=cfg.name||feedData.channel.name;
