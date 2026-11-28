@@ -38,6 +38,7 @@ jobs:
           git add data.enc.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: update encrypted radar data [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push
           else
             echo "No changes to data.enc.json"
