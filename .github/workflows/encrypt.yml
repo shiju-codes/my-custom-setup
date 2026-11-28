@@ -1,4 +1,4 @@
-name: Encrypt Radar Data
+name: Encrypt
 
 on:
   push:
