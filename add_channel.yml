@@ -1,0 +1,42 @@
+name: Add Channel
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel name, @handle, channel URL or UC... id"
+        required: true
+      display_name:
+        description: "Optional label shown on the dashboard"
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Add to channels.json
+        env:
+          CH: ${{ github.event.inputs.channel }}
+          DN: ${{ github.event.inputs.display_name }}
+        run: python add_channel.py "$CH" "$DN"
+      - name: Commit and run the radar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CH: ${{ github.event.inputs.channel }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add channels.json
+          git diff --staged --quiet && echo "Nothing to commit" && exit 0
+          git commit -m "Add channel: $CH"
+          git pull --rebase || true
+          git push
+          gh workflow run radar.yml

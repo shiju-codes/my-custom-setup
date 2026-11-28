@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Radar Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fdfcff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1c1e" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Radar">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -31,6 +38,8 @@ input,select{background:var(--high);color:var(--ink);border:0;border-bottom:1px 
 select{border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
 .search input{width:100%;height:48px;border:0;border-radius:28px;padding:0 16px 0 52px;background:var(--high)}
 :focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.ibtn{display:none;width:40px;height:40px;border:0;border-radius:20px;background:var(--sec);color:var(--onsec);cursor:pointer;place-items:center}
+.ibtn:hover{background:var(--hover)}
 .layout{display:flex}
 .side{width:260px;flex:none;padding:8px 12px;position:sticky;top:64px;height:calc(100vh - 64px)}
 .side button{position:relative;overflow:hidden;display:flex;gap:12px;width:100%;height:56px;align-items:center;background:none;border:0;border-radius:28px;color:var(--mute);font:500 14px/20px Roboto,Arial,sans-serif;letter-spacing:.1px;padding:0 16px;cursor:pointer;text-align:left}
@@ -90,13 +99,52 @@ section{display:none}section.on{display:block}
  .side button{flex:1;flex-direction:column;gap:4px;height:auto;padding:0;font-size:12px;border-radius:16px;background:none!important;justify-content:center}
  .side button.on{color:var(--onsec)}.side button.on .ms{background:var(--sec);border-radius:16px;padding:4px 20px;margin:-4px 0}
  .side .ms{padding:4px 20px;margin:-4px 0}.side .sub{display:none}
- .row{grid-template-columns:1fr}main{padding:8px 12px 112px}.logo span:last-child{display:none}.fab{bottom:96px;right:16px}h1{font-size:24px}}
+ .row{grid-template-columns:1fr}main{padding:8px 12px 112px}.fab{bottom:96px;right:16px}h1{font-size:24px}}
+
+/* ---- responsive ---- */
+html{-webkit-text-size-adjust:100%}
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+@media(max-width:900px){
+ .side{height:calc(80px + env(safe-area-inset-bottom));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+ .fab{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media(max-width:640px){
+ .bar{position:static;flex-wrap:wrap;height:auto;gap:8px 8px;padding:max(8px,env(safe-area-inset-top)) 12px 8px}
+ .logo{order:1;flex:1;font-size:20px}
+ #install{order:2}
+ #tz{order:3}
+ .search{order:4;flex:1 1 0;min-width:0;max-width:none;margin:0}
+ #fCh{order:5;max-width:44%}
+ input,select{font-size:16px}
+ main{padding-left:12px;padding-right:12px}
+ h1{font-size:22px;line-height:28px}
+ .sum{font-size:18px;line-height:24px}
+ .card{padding:16px;border-radius:12px}
+ .row,.grid2{gap:12px;margin-bottom:12px}
+ .chart{height:240px}.chart.s{height:220px}
+ .head{margin-bottom:12px}
+ .head>div{width:100%}.head>div select{flex:1;min-width:0}.head>select{flex:1}
+ .tabs{margin:0 -16px 12px;padding:0 12px}
+ .tabs button{min-width:132px;padding-right:12px}
+ .tabs button b{font-size:22px;line-height:30px}
+ .vid:not(.big) img{width:96px}
+ th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4),
+ th:nth-child(6),td:nth-child(6),th:nth-child(8),td:nth-child(8){display:none}
+ td.t{min-width:0}
+ th,td{padding:10px 8px}
+ .heat{grid-template-columns:28px repeat(24,minmax(0,1fr));gap:1px;font-size:9px}
+ .heat i{height:20px;border-radius:2px}
+ .heat>span:nth-child(-n+25):not(:nth-child(3n+2)){visibility:hidden}
+}
+@media(max-width:380px){.logo{font-size:18px}.seg button{padding:0 10px}}
 </style>
 </head>
 <body>
 <div class="bar">
   <div class="logo"><span class="ms">radar</span><span>Radar Studio</span></div>
   <div class="search"><span class="ms">search</span><input id="fQ" type="search" placeholder="Search videos" aria-label="Search videos"></div>
+  <button class="ibtn" id="install" aria-label="Install app" title="Install app"><span class="ms">install_mobile</span></button>
   <select id="fCh" aria-label="Channel"></select>
   <div class="seg" id="tz" title="Time zone"><button data-o="5.5" class="on">IST</button><button data-o="0">UTC</button></div>
 </div>
@@ -314,6 +362,10 @@ document.addEventListener("pointerdown",e=>{
   x.className="rip";x.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
   if(getComputedStyle(b).position==="static")b.style.position="relative";b.style.overflow="hidden";b.append(x);setTimeout(()=>x.remove(),500)});
 $("#fab").onclick=()=>location.reload();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+let ip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;$("#install").style.display="grid"});
+$("#install").onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;$("#install").style.display="none"};
+addEventListener("appinstalled",()=>{$("#install").style.display="none"});
 boot();
 </script>
 </body>
