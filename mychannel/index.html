@@ -229,7 +229,7 @@ body{
     </div>
     <div class="ch-pick">
       <img id="chAvatar" src="" alt="">
-      <select id="chSelect" aria-label="Select channel"></select>
+      <select id="chSelect" aria-label="My channel" disabled></select>
     </div>
     <button class="icon-btn" id="pinBtn" title="Set as default My Channel" aria-label="Pin default channel">
       <svg class="ico" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
@@ -322,8 +322,8 @@ body{
         <button class="chip" data-fmt="LONG">Videos</button>
       </div>
       <div class="chips" id="sortChips">
-        <button class="chip on" data-sort="vel">Realtime (Now/h)</button>
-        <button class="chip" data-sort="pub">Latest</button>
+        <button class="chip" data-sort="vel">Realtime (Now/h)</button>
+        <button class="chip on" data-sort="pub">Latest · Newest first</button>
         <button class="chip" data-sort="views">Exact Views</button>
         <button class="chip" data-sort="score">Outlier</button>
       </div>
@@ -382,7 +382,8 @@ const ago=iso=>{
   return`${Math.floor(m/1440)}d ago`;
 };
 
-let D=null,curCh="",fmtFilter="",sortBy="vel",autoSync=true,rtChart=null,mChart=null;
+const MY_CHANNEL_ID="UCdCpwkSnq6AoPZSoLIQmVKw";
+let D=null,curCh="",fmtFilter="",sortBy="pub",autoSync=true,rtChart=null,mChart=null;
 
 async function fetchData(){
   for(const path of ["../data.json","../data.enc.json"]){
@@ -437,22 +438,27 @@ function computeRealtime48h(vids){
 
 function render(){
   if(!D)return;
-  const chObj=D.channels.find(c=>c.name===curCh)||D.channels[0];
-  if(!chObj)return;
+  // Strictly use the configured channel ID; never fall back to another channel.
+  const chObj=(D.channels||[]).find(c=>c.id===MY_CHANNEL_ID);
+  if(!chObj){
+    $("#mainWrap").innerHTML='<div class="card" style="text-align:center;padding:40px"><h2>My channel was not found</h2><p style="color:var(--mute)">The analytics data does not contain channel ID '+MY_CHANNEL_ID+'. No other channel data will be displayed.</p></div>';
+    $("#chSelect").innerHTML="";
+    return;
+  }
   curCh=chObj.name;
 
   $("#chAvatar").src=chObj.thumb||"";
   $("#heroImg").src=chObj.thumb||"";
   $("#heroName").textContent=chObj.title||chObj.name;
   $("#syncLabel").textContent="Data updated "+ago(D.generated);
-  $("#openYtStudio").href=`https://studio.youtube.com/channel/${encodeURIComponent(chObj.id)}`;
+  $("#openYtStudio").href=`https://studio.youtube.com/channel/${encodeURIComponent(MY_CHANNEL_ID)}`;
+  $("#pinBtn").style.display="none";
+  $("#chSelect").innerHTML=`<option value="${esc(chObj.name)}" selected>${esc(chObj.title||chObj.name)}</option>`;
 
-  const pinned=localStorage.getItem("my_default_channel");
-  $("#pinBtn").style.borderColor=pinned===curCh?"var(--yt-blue)":"var(--line)";
-  $("#pinBtn").style.color=pinned===curCh?"var(--yt-blue)":"var(--ink)";
-
-  const vids=D.videos.filter(v=>v.ch===curCh);
-  const hist=D.history.filter(h=>h.ch===curCh);
+  // Video/history records are associated with the channel's stored name.
+  // The channel object itself is selected only by the hard-coded channel ID above.
+  const vids=(D.videos||[]).filter(v=>v.ch!=null ? v.ch===curCh : (v.channelId===MY_CHANNEL_ID || v.channel_id===MY_CHANNEL_ID));
+  const hist=(D.history||[]).filter(h=>h.ch!=null ? h.ch===curCh : (h.channelId===MY_CHANNEL_ID || h.channel_id===MY_CHANNEL_ID));
   const rt=computeRealtime48h(vids);
 
   const totalViews=hist.length?hist.at(-1).views:vids.reduce((a,v)=>a+v.views,0);
@@ -547,7 +553,7 @@ function render(){
   const q=$("#vSearch").value.trim().toLowerCase();
   let list=vids.filter(v=>(!fmtFilter||v.fmt===fmtFilter)&&(!q||v.title.toLowerCase().includes(q)));
   list.sort((a,b)=>{
-    if(sortBy==="pub")return new Date(b.pub)-new Date(a.pub);
+    if(sortBy==="pub")return (new Date(b.pub).getTime()||0)-(new Date(a.pub).getTime()||0);
     if(sortBy==="views")return b.views-a.views;
     if(sortBy==="score")return b.score-a.score;
     return (b.vel||0)-(a.vel||0);
@@ -638,14 +644,15 @@ async function sync(manual=false){
   try{
     D=await fetchData();
     const sel=$("#chSelect");
-    const pinned=localStorage.getItem("my_default_channel");
-    if(!curCh){
-      const match=D.channels.find(c=>c.name===pinned)
-        ||D.channels.find(c=>/y2k|torllz|trollz/i.test(c.name+c.title))
-        ||D.channels[0];
-      curCh=match?.name||"";
+    const myChannel=(D.channels||[]).find(c=>c.id===MY_CHANNEL_ID);
+    if(!myChannel){
+      curCh="";
+      render();
+      return;
     }
-    sel.innerHTML=D.channels.map(c=>`<option value="${esc(c.name)}" ${c.name===curCh?"selected":""}>${esc(c.title||c.name)}</option>`).join("");
+    curCh=myChannel.name;
+    sel.innerHTML=`<option value="${esc(myChannel.name)}" selected>${esc(myChannel.title||myChannel.name)}</option>`;
+    sel.disabled=true;
     render();
   }catch(e){
     $("#mainWrap").innerHTML='<div class="card" style="text-align:center;padding:40px"><h2>Waiting for analytics data</h2><p style="color:var(--mute)">Make sure <code>data.json</code> or <code>data.enc.json</code> exists in the root directory.</p></div>';
@@ -654,11 +661,8 @@ async function sync(manual=false){
   }
 }
 
-$("#chSelect").onchange=e=>{curCh=e.target.value;render()};
-$("#pinBtn").onclick=()=>{
-  localStorage.setItem("my_default_channel",curCh);
-  render();
-};
+$("#chSelect").onchange=()=>{};
+$("#pinBtn").onclick=()=>{};
 $("#refreshBtn").onclick=()=>sync(true);
 $("#vSearch").oninput=render;
 
