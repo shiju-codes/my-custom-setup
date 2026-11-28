@@ -4,7 +4,9 @@ Resolves channels by name (carefully), tracks uploads, computes age-adjusted
 outlier scores + real velocity, sends tiered Telegram alerts and writes
 data.json for the dashboard.
 """
+import base64
 import csv
+import hashlib
 import html
 import json
 import os
@@ -323,6 +325,25 @@ def baseline_median(rows, fmt):
     return max(statistics.median(pools[-1]), 1) if pools[-1] else 1
 
 
+def publish_data(payload):
+    """With DASH_USER + DASH_PASS set, writes AES-GCM encrypted data.enc.json (key from PBKDF2)
+    and removes the plaintext data.json. Otherwise writes plain data.json."""
+    user, pw = os.environ.get("DASH_USER", ""), os.environ.get("DASH_PASS", "")
+    if not (user and pw):
+        save_json(DATA_FILE, payload)
+        return
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    b64 = lambda b: base64.b64encode(b).decode()
+    salt = hashlib.sha256(("viral-radar|" + user).encode()).digest()[:16]  # stable so saved sessions survive runs
+    iters = 600000
+    key = hashlib.pbkdf2_hmac("sha256", (user + "\n" + pw).encode(), salt, iters, 32)
+    iv = os.urandom(12)
+    ct = AESGCM(key).encrypt(iv, json.dumps(payload, ensure_ascii=False).encode(), None)
+    save_json("data.enc.json", {"v": 1, "iter": iters, "salt": b64(salt), "iv": b64(iv), "ct": b64(ct)})
+    if os.path.exists(DATA_FILE):
+        os.remove(DATA_FILE)
+
+
 # -------------------------------------------------------------------- main
 def run():
     now = datetime.now(timezone.utc)
@@ -505,7 +526,7 @@ def run():
     for s in snaps:
         if s["video_id"] in live:
             snap_map[s["video_id"]].append([s["timestamp"], int(s["views"])])
-    save_json(DATA_FILE, {
+    payload = {
         "generated": now_iso,
         "channels": [{k: c[k] for k in ("name", "id", "title", "handle", "subs", "views", "thumb")} for c in channels],
         "videos": [{"id": r["id"], "ch": r["ch"], "title": r["title"], "fmt": r["fmt"], "pub": r["pub"],
@@ -515,7 +536,8 @@ def run():
         "snapshots": snap_map,
         "history": [{"t": iso_z(h["timestamp"]), "ch": h["channel"], "subs": int(h["subscribers"]),
                      "views": int(h["total_views"])} for h in hist],
-    })
+    }
+    publish_data(payload)
 
     if errors:
         send_telegram("⚠️ <b>Radar warnings</b>\n" + "\n".join(esc(e)[:300] for e in errors[:5]))

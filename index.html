@@ -138,13 +138,41 @@ html{-webkit-text-size-adjust:100%}
  .heat>span:nth-child(-n+25):not(:nth-child(3n+2)){visibility:hidden}
 }
 @media(max-width:380px){.logo{font-size:18px}.seg button{padding:0 10px}}
+
+/* ---- login ---- */
+body.locked>.bar,body.locked>.layout,body.locked>.fab{display:none}
+#login{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:16px}
+#login[hidden]{display:none}
+.lbox{width:100%;max-width:400px;background:var(--card);border-radius:28px;padding:32px 28px}
+.lbox>.ms{font-size:40px;color:var(--pri)}
+.lbox h1{margin:8px 0 4px;font-size:24px}
+.lbox label{display:block;margin:16px 0 4px;font-size:12px;color:var(--mute)}
+.lbox input{width:100%;height:56px;font-size:16px}
+.lbtn{width:100%;height:48px;border:0;border-radius:24px;background:var(--pri);color:var(--onpri);font:500 14px Roboto,Arial,sans-serif;margin-top:24px;cursor:pointer}
+.lbtn:disabled{opacity:.6;cursor:default}
+#lerr{color:var(--red);min-height:20px;margin-top:12px}
+@media(max-width:640px){#signout{order:2}}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="login" hidden>
+  <form class="lbox" id="lf" autocomplete="on">
+    <span class="ms">radar</span>
+    <h1>Radar Studio</h1>
+    <div class="mute">Sign in to continue</div>
+    <label for="lu">Username</label>
+    <input id="lu" name="username" type="text" autocomplete="username" autocapitalize="none" required>
+    <label for="lp">Password</label>
+    <input id="lp" name="password" type="password" autocomplete="current-password" required>
+    <div id="lerr" role="alert"></div>
+    <button class="lbtn" id="lbtn" type="submit">Sign in</button>
+  </form>
+</div>
 <div class="bar">
   <div class="logo"><span class="ms">radar</span><span>Radar Studio</span></div>
   <div class="search"><span class="ms">search</span><input id="fQ" type="search" placeholder="Search videos" aria-label="Search videos"></div>
   <button class="ibtn" id="install" aria-label="Install app" title="Install app"><span class="ms">install_mobile</span></button>
+  <button class="ibtn" id="signout" aria-label="Sign out" title="Sign out"><span class="ms">logout</span></button>
   <select id="fCh" aria-label="Channel"></select>
   <div class="seg" id="tz" title="Time zone"><button data-o="5.5" class="on">IST</button><button data-o="0">UTC</button></div>
 </div>
@@ -342,9 +370,45 @@ function draw(){const r=filtered();({overview:overview,content:content,packaging
 function go(t){tab=t;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));draw()}
 
+const b64d=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const b64e=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+async function deriveKey(user,pass,env){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(user+"\n"+pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(env.salt),iterations:env.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
+}
+async function decryptEnv(key,env){
+  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(env.iv)},key,b64d(env.ct));
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+function askLogin(env){return new Promise(res=>{
+  $("#login").hidden=false;$("#lu").focus();
+  $("#lf").onsubmit=async e=>{
+    e.preventDefault();const btn=$("#lbtn"),err=$("#lerr");err.textContent="";btn.disabled=true;btn.textContent="Signing in…";
+    try{
+      const key=await deriveKey($("#lu").value.trim(),$("#lp").value,env),data=await decryptEnv(key,env);
+      localStorage.setItem("radar_key",b64e(await crypto.subtle.exportKey("raw",key)));
+      $("#login").hidden=true;res({D:data,authed:true});
+    }catch(x){err.textContent="Wrong username or password.";btn.disabled=false;btn.textContent="Sign in"}
+  }})}
+async function loadData(){
+  const r=await fetch("data.enc.json?t="+Date.now(),{cache:"no-store"});
+  if(r.ok){
+    const env=await r.json(),saved=localStorage.getItem("radar_key");
+    if(saved){try{
+      const key=await crypto.subtle.importKey("raw",b64d(saved),"AES-GCM",false,["decrypt"]);
+      return{D:await decryptEnv(key,env),authed:true};
+    }catch(e){localStorage.removeItem("radar_key")}}
+    return askLogin(env);
+  }
+  const p=await fetch("data.json?t="+Date.now());if(!p.ok)throw 0;
+  return{D:await p.json(),authed:false};
+}
 async function boot(){
-  try{const r=await fetch("data.json?t="+Date.now());if(!r.ok)throw 0;D=await r.json()}
-  catch(e){$("#app").innerHTML='<div class="card empty"><h2>No data yet</h2>Run the GitHub Action once (Actions tab, Run workflow). This page fills in when data.json appears.</div>';$("#updated").textContent="Waiting for first run";return}
+  let session;
+  try{session=await loadData()}
+  catch(e){document.body.classList.remove("locked");$("#app").innerHTML='<div class="card empty"><h2>No data yet</h2>Run the GitHub Action once (Actions tab, Run workflow). This page fills in when the data file appears.</div>';$("#updated").textContent="Waiting for first run";return}
+  D=session.D;document.body.classList.remove("locked");
+  if(session.authed){$("#signout").style.display="grid";$("#signout").onclick=()=>{localStorage.removeItem("radar_key");location.reload()}}
   $("#updated").textContent="Updated "+ago(D.generated);
   $("#fCh").innerHTML='<option value="">All channels</option>'+D.channels.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join("");
   shell();draw();

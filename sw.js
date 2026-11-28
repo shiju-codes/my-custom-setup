@@ -1,5 +1,5 @@
 // Bump VERSION when index.html changes so installed apps pick up the new shell.
-const VERSION = "radar-v2";
+const VERSION = "radar-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -12,7 +12,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const u = new URL(req.url);
-  if (u.pathname.endsWith("/data.json")) {            // fresh data first, cached copy when offline
+  if ((u.pathname.endsWith("/data.json") || u.pathname.endsWith("/data.enc.json"))) {            // fresh data first, cached copy when offline
     const key = u.origin + u.pathname;
     e.respondWith(fetch(req).then(res => { const c = res.clone(); caches.open(VERSION).then(x => x.put(key, c)); return res; })
                             .catch(() => caches.match(key)));
