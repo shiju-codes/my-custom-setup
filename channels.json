@@ -1,24 +1,54 @@
 {
-  "_help": "Add channels by NAME only. IDs are resolved automatically and cached in channels_resolved.json. If a name is ambiguous the radar will NOT guess: it sends you the candidates on Telegram, and you then add a 'handle' (e.g. \"@abc\") or 'channel_id' to that entry. Optional per-channel keys: min_subscribers, vph_threshold.",
-  "settings": {
-    "vph_threshold": 2500,
-    "rising_score": 1.3,
-    "viral_score": 1.75,
-    "mega_score": 5.0,
-    "min_views_for_alert": 1000,
-    "max_age_hours": 48,
-    "convergence_window_hours": 12,
-    "convergence_min_channels": 2,
-    "uploads_per_channel": 30,
-    "discover_queries": [
-      "malayalam troll",
-      "malayalam roast",
-      "malayalam reaction video"
+    "_help": "Add channels by NAME only. IDs are resolved automatically and cached in channels_resolved.json. If a name is ambiguous the radar will NOT guess: it sends you the candidates on Telegram, and you then add a 'handle' (e.g. \"@abc\") or 'channel_id' to that entry. Optional per-channel keys: min_subscribers, vph_threshold.",
+    "settings": {
+        "vph_threshold": 2500,
+        "rising_score": 1.3,
+        "viral_score": 1.75,
+        "mega_score": 5.0,
+        "min_views_for_alert": 1000,
+        "max_age_hours": 48,
+        "convergence_window_hours": 12,
+        "convergence_min_channels": 2,
+        "uploads_per_channel": 30,
+        "discover_queries": [
+            "malayalam troll",
+            "malayalam roast",
+            "malayalam reaction video"
+        ]
+    },
+    "channels": [
+        {
+            "name": "Ubaid Ibrahim"
+        },
+        {
+            "name": "Albin Joshy"
+        },
+        {
+            "name": "Jithosh Kumar"
+        },
+        {
+            "name": "Trollen pokku"
+        },
+        {
+            "name": "Sanil Trolls"
+        },
+        {
+            "name": "Sinan Trolls"
+        },
+        {
+            "name": "Lalu Trolls"
+        },
+        {
+            "name": "Mallu Yankee"
+        },
+        {
+            "name": "Vyshnav TrOlls"
+        },
+        {
+            "name": "vishcutz 45"
+        },
+        {
+            "name": "Pewer Trolls"
+        }
     ]
-  },
-  "channels": [
-    {
-      "name": "Ubaid Ibrahim"
-    }
-  ]
 }
