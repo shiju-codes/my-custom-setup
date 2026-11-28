@@ -1,7 +1,7 @@
 {
-  "viral": [
-    "YVWnsZR9eyI"
-  ],
-  "ab_change": [],
-  "convergence": []
+ "viral": {
+  "YVWnsZR9eyI": 2
+ },
+ "ab_change": [],
+ "convergence": []
 }
