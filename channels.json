@@ -9,7 +9,12 @@
     "max_age_hours": 48,
     "convergence_window_hours": 12,
     "convergence_min_channels": 2,
-    "uploads_per_channel": 30
+    "uploads_per_channel": 30,
+    "discover_queries": [
+      "malayalam troll",
+      "malayalam roast",
+      "malayalam reaction video"
+    ]
   },
   "channels": [
     {
