@@ -203,15 +203,6 @@ body{
 }
 .bnav .on{color:var(--yt-blue)}
 
-/* Login Overlay */
-body.locked>.top,body.locked>.wrap,body.locked>.bnav{display:none}
-#login{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:20px}
-#login[hidden]{display:none}
-.lbox{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 28px;box-shadow:var(--sh2)}
-.lbox input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 14px;font-size:15px;margin-top:6px}
-.lbtn{width:100%;height:46px;border:0;border-radius:12px;background:var(--yt-red);color:#fff;font:600 15px 'Inter',sans-serif;margin-top:20px;cursor:pointer}
-#lerr{color:var(--yt-red);font-size:13px;min-height:18px;margin-top:10px}
-
 @media(max-width:860px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .studio-grid{grid-template-columns:1fr}
@@ -225,26 +216,7 @@ body.locked>.top,body.locked>.wrap,body.locked>.bnav{display:none}
 }
 </style>
 </head>
-<body class="locked">
-
-<!-- Login Screen -->
-<div id="login" hidden>
-  <form class="lbox" id="lf">
-    <div class="yt-badge" style="width:44px;height:44px;margin-bottom:14px">
-      <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
-    </div>
-    <h1 style="margin:0 0 4px;font-size:22px">My Channel Studio</h1>
-    <div style="color:var(--mute);font-size:13px">Sign in to view exact realtime analytics</div>
-    <label style="display:block;margin-top:16px;font-size:12px;color:var(--mute)">Username
-      <input id="lu" type="text" autocomplete="username" autocapitalize="none" required>
-    </label>
-    <label style="display:block;margin-top:14px;font-size:12px;color:var(--mute)">Password
-      <input id="lp" type="password" autocomplete="current-password" required>
-    </label>
-    <div id="lerr" role="alert"></div>
-    <button class="lbtn" id="lbtn" type="submit">Unlock Studio</button>
-  </form>
-</div>
+<body>
 
 <!-- Top Bar -->
 <header class="top">
@@ -384,7 +356,7 @@ body.locked>.top,body.locked>.wrap,body.locked>.bnav{display:none}
 <!-- Bottom Nav -->
 <nav class="bnav">
   <a href="../index.html">
-    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 12l6.36-6.36"/></svg>
+    <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
     <span>Radar Home</span>
   </a>
   <button class="on" onclick="window.scrollTo({top:0,behavior:'smooth'})">
@@ -410,62 +382,19 @@ const ago=iso=>{
   return`${Math.floor(m/1440)}d ago`;
 };
 
-let D=null,curCh="",fmtFilter="",sortBy="vel",autoSync=true,syncTimer=null,rtChart=null,mChart=null;
-
-/* ---- Crypto / Auth (Shared with root Radar Studio) ---- */
-const b64d=b=>Uint8Array.from(atob(b.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-const b64e=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
-function concatBuf(a,b){const o=new Uint8Array(a.length+b.length);o.set(a,0);o.set(b,a.length);return o}
-
-async function deriveKey(user,pass,env){
-  if(!window.crypto?.subtle)throw new Error("INSECURE_CONTEXT");
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(user+"\n"+pass),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt:b64d(env.salt),iterations:Number(env.iter)||100000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["decrypt"]);
-}
-async function decryptEnv(key,env){
-  let cipher=b64d(env.ct);
-  if(env.tag)cipher=concatBuf(cipher,b64d(env.tag));
-  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64d(env.iv)},key,cipher);
-  return JSON.parse(new TextDecoder().decode(buf));
-}
-function askLogin(env){return new Promise(res=>{
-  $("#login").hidden=false;
-  $("#lf").onsubmit=async e=>{
-    e.preventDefault();
-    const btn=$("#lbtn"),err=$("#lerr");
-    err.textContent="";btn.disabled=true;btn.textContent="Unlocking…";
-    try{
-      const key=await deriveKey($("#lu").value.trim(),$("#lp").value,env);
-      const data=await decryptEnv(key,env);
-      localStorage.setItem("radar_key",b64e(await crypto.subtle.exportKey("raw",key)));
-      $("#login").hidden=true;res(data);
-    }catch(x){
-      err.textContent=x.message==="INSECURE_CONTEXT"?"Requires HTTPS or localhost.":"Wrong username or password.";
-      btn.disabled=false;btn.textContent="Unlock Studio";
-    }
-  };
-})}
+let D=null,curCh="",fmtFilter="",sortBy="vel",autoSync=true,rtChart=null,mChart=null;
 
 async function fetchData(){
-  // Look in parent directory (../data.enc.json) since this page lives at /mychannel/
-  const r=await fetch("../data.enc.json?t="+Date.now(),{cache:"no-store"});
-  if(r.ok){
-    const env=await r.json();
-    const saved=localStorage.getItem("radar_key");
-    if(saved && window.crypto?.subtle){
-      try{
-        const key=await crypto.subtle.importKey("raw",b64d(saved),"AES-GCM",false,["decrypt"]);
-        return await decryptEnv(key,env);
-      }catch(e){localStorage.removeItem("radar_key")}
+  for(const path of ["../data.json","../data.enc.json"]){
+    const r=await fetch(path+"?t="+Date.now(),{cache:"no-store"});
+    if(r.ok){
+      const json=await r.json();
+      if(Array.isArray(json.channels)&&Array.isArray(json.videos))return json;
     }
-    return askLogin(env);
   }
-  const p=await fetch("../data.json?t="+Date.now(),{cache:"no-store"});
-  if(!p.ok)throw new Error("NO_DATA");
-  return await p.json();
+  throw new Error("NO_DATA");
 }
 
-/* ---- Build 48-Hour Hourly Realtime Buckets from Snapshots ---- */
 function computeRealtime48h(vids){
   const now=Date.now();
   const buckets=new Array(48).fill(0);
@@ -477,7 +406,6 @@ function computeRealtime48h(vids){
     let gained48=0,gained1=0;
     if(snaps.length>=2){
       for(let i=1;i<snaps.length;i++){
-        const t0=new Date(snaps[i-1][0]).getTime();
         const t1=new Date(snaps[i][0]).getTime();
         const dv=Math.max(0,(snaps[i][1]||0)-(snaps[i-1][1]||0));
         const ageHrs=(now-t1)/36e5;
@@ -489,7 +417,6 @@ function computeRealtime48h(vids){
         }
       }
     }else if(v.age<=48){
-      // Fallback if newly uploaded video only has 1 snapshot so far
       const idx=Math.max(0,Math.min(47,47-Math.floor(v.age)));
       buckets[idx]+=v.views;
       gained48=v.views;
@@ -514,7 +441,6 @@ function render(){
   if(!chObj)return;
   curCh=chObj.name;
 
-  // Header & Hero
   $("#chAvatar").src=chObj.thumb||"";
   $("#heroImg").src=chObj.thumb||"";
   $("#heroName").textContent=chObj.title||chObj.name;
@@ -529,7 +455,6 @@ function render(){
   const hist=D.history.filter(h=>h.ch===curCh);
   const rt=computeRealtime48h(vids);
 
-  // Exact KPIs
   const totalViews=hist.length?hist.at(-1).views:vids.reduce((a,v)=>a+v.views,0);
   const prevHist=hist.filter(h=>new Date(h.t)<=Date.now()-7*864e5).at(-1)||hist[0];
   const subDelta=hist.length>1?(hist.at(-1).subs-prevHist.subs):0;
@@ -552,7 +477,6 @@ function render(){
   const avgV=vids.length?Math.round(vids.reduce((a,v)=>a+v.views,0)/vids.length):0;
   $("#kAvgViews").textContent=`Avg ${exact(avgV)} views / video`;
 
-  // Realtime 48h Chart
   $("#rtHeadline").textContent=exact(rt.total48);
   rtChart?.destroy();
   const labels=Array.from({length:48},(_,i)=>i===47?"Now":i===23?"-24h":i===0?"-48h":`-${47-i}h`);
@@ -581,7 +505,6 @@ function render(){
     }
   });
 
-  // Top Content in Last 48h
   const topRt=[...vids]
     .map(v=>({...v,g48:rt.perVideo48[v.id]||0}))
     .sort((a,b)=>(b.g48-a.g48)||((b.vel||0)-(a.vel||0)))
@@ -598,7 +521,6 @@ function render(){
     </div>
   `).join(""):'<div style="color:var(--mute);font-size:13px">No realtime activity recorded yet.</div>';
 
-  // Latest Video Performance
   const sortedByViews=[...vids].sort((a,b)=>b.views-a.views);
   const latest=[...vids].sort((a,b)=>new Date(b.pub)-new Date(a.pub))[0];
   if(latest){
@@ -622,7 +544,6 @@ function render(){
     $("#latestPanel").innerHTML='<div style="color:var(--mute)">No videos found for this channel.</div>';
   }
 
-  // Filter & Render Full Exact Video List
   const q=$("#vSearch").value.trim().toLowerCase();
   let list=vids.filter(v=>(!fmtFilter||v.fmt===fmtFilter)&&(!q||v.title.toLowerCase().includes(q)));
   list.sort((a,b)=>{
@@ -657,7 +578,6 @@ function render(){
   }).join(""):'<div class="card" style="text-align:center;color:var(--mute)">No videos match your filter.</div>';
 }
 
-/* ---- Deep-Dive Video Modal ---- */
 window.openVideo=function(id){
   const v=D?.videos.find(x=>x.id===id);
   if(!v)return;
@@ -717,10 +637,8 @@ async function sync(manual=false){
   if(manual)btn.classList.add("spinning");
   try{
     D=await fetchData();
-    document.body.classList.remove("locked");
     const sel=$("#chSelect");
     const pinned=localStorage.getItem("my_default_channel");
-    // Auto-select pinned channel, or look for Y2K'Torllz, or default to first channel
     if(!curCh){
       const match=D.channels.find(c=>c.name===pinned)
         ||D.channels.find(c=>/y2k|torllz|trollz/i.test(c.name+c.title))
@@ -730,8 +648,7 @@ async function sync(manual=false){
     sel.innerHTML=D.channels.map(c=>`<option value="${esc(c.name)}" ${c.name===curCh?"selected":""}>${esc(c.title||c.name)}</option>`).join("");
     render();
   }catch(e){
-    document.body.classList.remove("locked");
-    $("#mainWrap").innerHTML='<div class="card" style="text-align:center;padding:40px"><h2>Waiting for analytics data</h2><p style="color:var(--mute)">Make sure <code>data.enc.json</code> or <code>data.json</code> exists in the root directory.</p></div>';
+    $("#mainWrap").innerHTML='<div class="card" style="text-align:center;padding:40px"><h2>Waiting for analytics data</h2><p style="color:var(--mute)">Make sure <code>data.json</code> or <code>data.enc.json</code> exists in the root directory.</p></div>';
   }finally{
     setTimeout(()=>btn.classList.remove("spinning"),450);
   }
