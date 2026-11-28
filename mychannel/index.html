@@ -59,15 +59,11 @@ body{
   width:34px;height:34px;border-radius:10px;background:var(--yt-red);color:#fff;
   display:grid;place-items:center;box-shadow:0 4px 12px rgba(204,0,0,.28);
 }
-.ch-pick{
+.ch-pill-hdr{
   display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);
-  border-radius:99px;padding:4px 12px 4px 6px;max-width:240px;
+  border-radius:99px;padding:5px 14px 5px 6px;font-weight:600;font-size:13px;
 }
-.ch-pick img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--line)}
-.ch-pick select{
-  background:transparent;border:0;color:var(--ink);font:600 13px 'Inter',sans-serif;
-  padding:0;height:28px;outline:none;max-width:175px;text-overflow:ellipsis;
-}
+.ch-pill-hdr img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--line)}
 .icon-btn{
   width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);
   color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .15s var(--ease),background .15s;
@@ -225,15 +221,12 @@ body{
       <div class="yt-badge">
         <svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
       </div>
-      <span>Studio</span>
+      <span>My Channel Studio</span>
     </div>
-    <div class="ch-pick">
+    <div class="ch-pill-hdr">
       <img id="chAvatar" src="" alt="">
-      <select id="chSelect" aria-label="Select channel"></select>
+      <span id="hdrChName">Loading…</span>
     </div>
-    <button class="icon-btn" id="pinBtn" title="Set as default My Channel" aria-label="Pin default channel">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
-    </button>
     <button class="icon-btn" id="refreshBtn" title="Refresh exact counts" aria-label="Refresh">
       <svg class="ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
     </button>
@@ -307,7 +300,7 @@ body{
     <div class="card">
       <div class="card-h">
         <h2>Latest video performance</h2>
-        <span class="badge" id="latRankBadge">#1 of 10</span>
+        <span class="badge" id="latRankBadge">#1 of 1</span>
       </div>
       <div id="latestPanel" class="latest-box"></div>
     </div>
@@ -322,8 +315,8 @@ body{
         <button class="chip" data-fmt="LONG">Videos</button>
       </div>
       <div class="chips" id="sortChips">
-        <button class="chip on" data-sort="vel">Realtime (Now/h)</button>
-        <button class="chip" data-sort="pub">Latest</button>
+        <button class="chip on" data-sort="pub">Latest to Old</button>
+        <button class="chip" data-sort="vel">Realtime (Now/h)</button>
         <button class="chip" data-sort="views">Exact Views</button>
         <button class="chip" data-sort="score">Outlier</button>
       </div>
@@ -370,11 +363,15 @@ body{
 </nav>
 
 <script>
+// JSON file containing only { "channelId": "UC..." } (or "id")
+const CHANNEL_ID_JSON = "mychannel.json";
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const exact=n=>Math.round(Number(n)||0).toLocaleString("en-IN");
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const ago=iso=>{
+  if(!iso)return"recently";
   const m=(Date.now()-new Date(iso))/6e4;
   if(m<1)return"Just now";
   if(m<60)return`${Math.floor(m)}m ago`;
@@ -382,28 +379,105 @@ const ago=iso=>{
   return`${Math.floor(m/1440)}d ago`;
 };
 
-let D=null,curCh="",fmtFilter="",sortBy="vel",autoSync=true,rtChart=null,mChart=null;
+let D=null,fmtFilter="",sortBy="pub",autoSync=true,rtChart=null,mChart=null;
 
-async function fetchData(){
-  for(const path of ["../data.json","../data.enc.json"]){
-    const r=await fetch(path+"?t="+Date.now(),{cache:"no-store"});
-    if(r.ok){
-      const json=await r.json();
-      if(Array.isArray(json.channels)&&Array.isArray(json.videos))return json;
-    }
+async function fetchFeedFallback(channelId){
+  if(!channelId)return null;
+  try{
+    const feedUrl=`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
+    const r=await fetch(feedUrl,{cache:"no-store"});
+    if(!r.ok)return null;
+    const xmlText=await r.text();
+    const doc=new DOMParser().parseFromString(xmlText,"application/xml");
+    const authorName=doc.querySelector("feed > author > name")?.textContent?.trim()||channelId;
+    const entries=[...doc.querySelectorAll("feed > entry")];
+    const videos=entries.map(en=>{
+      const vid=en.getElementsByTagName("yt:videoId")[0]?.textContent?.trim()||"";
+      const title=en.querySelector("entry > title")?.textContent?.trim()||"Untitled";
+      const pub=en.querySelector("entry > published")?.textContent?.trim()||"";
+      const thumb=en.getElementsByTagName("media:thumbnail")[0]?.getAttribute("url")
+        ||(vid?`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`:"");
+      const age=pub?Math.max(1,Math.round((Date.now()-new Date(pub))/36e5)):24;
+      const isShort=/#shorts?\b/i.test(title);
+      return{
+        id:vid,title,thumb,fmt:isShort?"SHORT":"LONG",pub,age,
+        views:0,likes:0,vph:0,vel:0,score:1
+      };
+    });
+    return{
+      generated:new Date().toISOString(),
+      channel:{id:channelId,name:authorName,title:authorName,thumb:"",subs:0},
+      videos,
+      history:[],
+      snapshots:{}
+    };
+  }catch(_){
+    return null;
   }
-  throw new Error("NO_DATA");
 }
 
-function computeRealtime48h(vids){
+async function fetchData(){
+  const idRes=await fetch(`${CHANNEL_ID_JSON}?t=${Date.now()}`,{cache:"no-store"});
+  if(!idRes.ok)throw new Error("NO_CHANNEL_ID_JSON");
+  const cfg=await idRes.json();
+  const targetId=(cfg.channelId||cfg.id||cfg.channel?.id||"").trim();
+  if(!targetId)throw new Error("MISSING_CHANNEL_ID");
+
+  // Look up full channel + video + history + snapshot details from root data.json if available
+  let root=null;
+  try{
+    const rootRes=await fetch(`../data.json?t=${Date.now()}`,{cache:"no-store"});
+    if(rootRes.ok){
+      const parsed=await rootRes.json();
+      if(Array.isArray(parsed.channels)&&Array.isArray(parsed.videos))root=parsed;
+    }
+  }catch(_){}
+
+  const chMatch=root?.channels?.find(c=>c.id===targetId||c.name===targetId||c.title===targetId);
+  if(chMatch){
+    const chKey=chMatch.name;
+    const chVids=root.videos.filter(v=>v.ch===chKey);
+    const chHist=root.history.filter(h=>h.ch===chKey);
+    const snaps={};
+    chVids.forEach(v=>{if(root.snapshots?.[v.id])snaps[v.id]=root.snapshots[v.id];});
+    return{
+      generated:root.generated||new Date().toISOString(),
+      channel:{
+        ...chMatch,
+        title:cfg.title||chMatch.title||chMatch.name,
+        name:cfg.name||chMatch.name
+      },
+      videos:chVids,
+      history:chHist,
+      snapshots:snaps
+    };
+  }
+
+  // Fallback to public YouTube RSS feed if channel is not in data.json
+  const feedData=await fetchFeedFallback(targetId);
+  if(feedData){
+    feedData.channel.title=cfg.title||feedData.channel.title;
+    feedData.channel.name=cfg.name||feedData.channel.name;
+    return feedData;
+  }
+
+  return{
+    generated:new Date().toISOString(),
+    channel:{id:targetId,name:cfg.name||targetId,title:cfg.title||targetId,thumb:"",subs:0},
+    videos:[],
+    history:[],
+    snapshots:{}
+  };
+}
+
+function computeRealtime48h(vids,snapshots){
   const now=Date.now();
   const buckets=new Array(48).fill(0);
   const perVideo48={};
-  const perVideo1h={};
 
   vids.forEach(v=>{
-    const snaps=D.snapshots?.[v.id]||[];
-    let gained48=0,gained1=0;
+    const snaps=snapshots?.[v.id]||[];
+    let gained48=0;
     if(snaps.length>=2){
       for(let i=1;i<snaps.length;i++){
         const t1=new Date(snaps[i][0]).getTime();
@@ -413,49 +487,45 @@ function computeRealtime48h(vids){
           const idx=47-Math.floor(ageHrs);
           if(idx>=0 && idx<48)buckets[idx]+=dv;
           gained48+=dv;
-          if(ageHrs<1.25)gained1+=dv;
         }
       }
-    }else if(v.age<=48){
-      const idx=Math.max(0,Math.min(47,47-Math.floor(v.age)));
-      buckets[idx]+=v.views;
-      gained48=v.views;
-      gained1=v.vel||0;
+    }else if((v.age??999)<=48){
+      const idx=Math.max(0,Math.min(47,47-Math.floor(v.age||0)));
+      buckets[idx]+=(v.views||0);
+      gained48=(v.views||0);
     }
     perVideo48[v.id]=gained48;
-    perVideo1h[v.id]=gained1||(v.vel||0);
   });
 
   return{
     buckets,
     total48:buckets.reduce((a,b)=>a+b,0),
-    last1h:buckets[47]+buckets[46],
-    perVideo48,
-    perVideo1h
+    last2h:buckets[47]+buckets[46],
+    perVideo48
   };
 }
 
 function render(){
   if(!D)return;
-  const chObj=D.channels.find(c=>c.name===curCh)||D.channels[0];
-  if(!chObj)return;
-  curCh=chObj.name;
+  const chObj=D.channel||{id:"",name:"My Channel",title:"My Channel",thumb:"",subs:0};
+  const chName=chObj.title||chObj.name||chObj.id||"My Channel";
+  const vids=Array.isArray(D.videos)?D.videos:[];
+  const hist=Array.isArray(D.history)?D.history:[];
+  const snapsMap=D.snapshots||{};
+  const rt=computeRealtime48h(vids,snapsMap);
 
   $("#chAvatar").src=chObj.thumb||"";
+  $("#hdrChName").textContent=chName;
   $("#heroImg").src=chObj.thumb||"";
-  $("#heroName").textContent=chObj.title||chObj.name;
+  $("#heroName").textContent=chName;
   $("#syncLabel").textContent="Data updated "+ago(D.generated);
-  $("#openYtStudio").href=`https://studio.youtube.com/channel/${encodeURIComponent(chObj.id)}`;
+  $("#openYtStudio").href=chObj.id
+    ?`https://studio.youtube.com/channel/${encodeURIComponent(chObj.id)}`
+    :"https://studio.youtube.com";
 
-  const pinned=localStorage.getItem("my_default_channel");
-  $("#pinBtn").style.borderColor=pinned===curCh?"var(--yt-blue)":"var(--line)";
-  $("#pinBtn").style.color=pinned===curCh?"var(--yt-blue)":"var(--ink)";
-
-  const vids=D.videos.filter(v=>v.ch===curCh);
-  const hist=D.history.filter(h=>h.ch===curCh);
-  const rt=computeRealtime48h(vids);
-
-  const totalViews=hist.length?hist.at(-1).views:vids.reduce((a,v)=>a+v.views,0);
+  const totalViews=hist.length
+    ?hist.at(-1).views
+    :(chObj.views ?? vids.reduce((a,v)=>a+(v.views||0),0));
   const prevHist=hist.filter(h=>new Date(h.t)<=Date.now()-7*864e5).at(-1)||hist[0];
   const subDelta=hist.length>1?(hist.at(-1).subs-prevHist.subs):0;
   const viewDelta=hist.length>1?(hist.at(-1).views-prevHist.views):0;
@@ -471,10 +541,10 @@ function render(){
     :"Exact cumulative views";
 
   $("#kRt48").textContent=exact(rt.total48);
-  $("#kRt1h").textContent=`+${exact(Math.round(rt.last1h))} views in last ~2 hours`;
+  $("#kRt1h").textContent=`+${exact(Math.round(rt.last2h))} views in last ~2 hours`;
 
   $("#kVids").textContent=exact(vids.length);
-  const avgV=vids.length?Math.round(vids.reduce((a,v)=>a+v.views,0)/vids.length):0;
+  const avgV=vids.length?Math.round(vids.reduce((a,v)=>a+(v.views||0),0)/vids.length):0;
   $("#kAvgViews").textContent=`Avg ${exact(avgV)} views / video`;
 
   $("#rtHeadline").textContent=exact(rt.total48);
@@ -515,51 +585,53 @@ function render(){
       <img src="${esc(v.thumb)}" alt="" style="width:68px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;flex:none;background:var(--card2)">
       <div style="min-width:0;flex:1;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.title)}</div>
       <div style="text-align:right;flex:none">
-        <div style="font-weight:700;font-size:13px">${exact(v.g48>0?v.g48:v.views)}</div>
+        <div style="font-weight:700;font-size:13px">${exact(v.g48>0?v.g48:(v.views||0))}</div>
         <div style="font-size:11px;color:var(--yt-green)">+${exact(v.vel||0)}/h</div>
       </div>
     </div>
   `).join(""):'<div style="color:var(--mute);font-size:13px">No realtime activity recorded yet.</div>';
 
-  const sortedByViews=[...vids].sort((a,b)=>b.views-a.views);
-  const latest=[...vids].sort((a,b)=>new Date(b.pub)-new Date(a.pub))[0];
+  const sortedByViews=[...vids].sort((a,b)=>(b.views||0)-(a.views||0));
+  const latest=[...vids].sort((a,b)=>new Date(b.pub||0)-new Date(a.pub||0))[0];
   if(latest){
     const rank=sortedByViews.findIndex(x=>x.id===latest.id)+1;
     $("#latRankBadge").textContent=`#${rank} of ${vids.length}`;
     $("#latestPanel").innerHTML=`
       <div class="latest-thumb" onclick="openVideo('${esc(latest.id)}')" style="cursor:pointer">
         <img src="${esc(latest.thumb)}" alt="">
-        <span class="dur-badge">${latest.fmt} · ${ago(latest.pub)}</span>
+        <span class="dur-badge">${esc(latest.fmt||"VIDEO")} · ${ago(latest.pub)}</span>
       </div>
       <div style="font-weight:700;font-size:15px;line-height:1.35">${esc(latest.title)}</div>
       <div>
         <div class="stat-row"><span style="color:var(--mute)">Ranking by views</span><b>${rank} of ${vids.length}</b></div>
-        <div class="stat-row"><span style="color:var(--mute)">Exact Views</span><b>${exact(latest.views)}</b></div>
+        <div class="stat-row"><span style="color:var(--mute)">Exact Views</span><b>${exact(latest.views||0)}</b></div>
         <div class="stat-row"><span style="color:var(--mute)">Current Velocity</span><b class="up">+${exact(latest.vel||0)} / hr</b></div>
         <div class="stat-row"><span style="color:var(--mute)">Exact Likes</span><b>${exact(latest.likes||0)}</b></div>
-        <div class="stat-row"><span style="color:var(--mute)">Outlier Multiplier</span><b>${latest.score}x channel avg</b></div>
+        <div class="stat-row"><span style="color:var(--mute)">Outlier Multiplier</span><b>${latest.score ?? 1}x channel avg</b></div>
       </div>
     `;
   }else{
+    $("#latRankBadge").textContent="#0 of 0";
     $("#latestPanel").innerHTML='<div style="color:var(--mute)">No videos found for this channel.</div>';
   }
 
   const q=$("#vSearch").value.trim().toLowerCase();
-  let list=vids.filter(v=>(!fmtFilter||v.fmt===fmtFilter)&&(!q||v.title.toLowerCase().includes(q)));
+  let list=vids.filter(v=>(!fmtFilter||v.fmt===fmtFilter)&&(!q||(v.title||"").toLowerCase().includes(q)));
   list.sort((a,b)=>{
-    if(sortBy==="pub")return new Date(b.pub)-new Date(a.pub);
-    if(sortBy==="views")return b.views-a.views;
-    if(sortBy==="score")return b.score-a.score;
-    return (b.vel||0)-(a.vel||0);
+    if(sortBy==="vel")return (b.vel||0)-(a.vel||0);
+    if(sortBy==="views")return (b.views||0)-(a.views||0);
+    if(sortBy==="score")return (b.score||0)-(a.score||0);
+    return new Date(b.pub||0)-new Date(a.pub||0);
   });
 
   $("#videoList").innerHTML=list.length?list.map(v=>{
-    const badgeCls=v.score>=2?"hot":v.score>=1.3?"warn":"";
+    const sc=v.score ?? 1;
+    const badgeCls=sc>=2?"hot":sc>=1.3?"warn":"";
     return `
     <article class="vitem" onclick="openVideo('${esc(v.id)}')">
       <div class="vthumb">
         <img src="${esc(v.thumb)}" alt="" loading="lazy">
-        <span class="dur-badge">${v.fmt}</span>
+        <span class="dur-badge">${esc(v.fmt||"VIDEO")}</span>
       </div>
       <div style="min-width:0">
         <div class="vtitle">${esc(v.title)}</div>
@@ -567,11 +639,11 @@ function render(){
           <span>${ago(v.pub)}</span>
           <span>·</span>
           <span>${exact(v.likes||0)} likes</span>
-          <span class="badge ${badgeCls}">${v.score}x</span>
+          <span class="badge ${badgeCls}">${sc}x</span>
         </div>
       </div>
       <div class="vstats">
-        <div class="vexact">${exact(v.views)} <span style="font-size:11px;font-weight:500;color:var(--mute)">views</span></div>
+        <div class="vexact">${exact(v.views||0)} <span style="font-size:11px;font-weight:500;color:var(--mute)">views</span></div>
         <div class="vvel">+${exact(v.vel||0)} views/hr</div>
       </div>
     </article>`;
@@ -579,18 +651,18 @@ function render(){
 }
 
 window.openVideo=function(id){
-  const v=D?.videos.find(x=>x.id===id);
+  const v=(D?.videos||[]).find(x=>x.id===id);
   if(!v)return;
   $("#mTitle").textContent=v.title;
-  $("#mMeta").textContent=`Published ${new Date(v.pub).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} · ${v.fmt}`;
+  $("#mMeta").textContent=`Published ${v.pub?new Date(v.pub).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"recently"} · ${v.fmt||"VIDEO"}`;
   const likeRate=v.views?((v.likes||0)/v.views*100).toFixed(2):"0.00";
   $("#mStats").innerHTML=`
-    <div class="mini-kpi"><span>Exact Views</span><b>${exact(v.views)}</b></div>
+    <div class="mini-kpi"><span>Exact Views</span><b>${exact(v.views||0)}</b></div>
     <div class="mini-kpi"><span>Realtime Speed</span><b style="color:var(--yt-green)">+${exact(v.vel||0)}/h</b></div>
-    <div class="mini-kpi"><span>Avg Since Upload</span><b>${exact(v.vph)}/h</b></div>
+    <div class="mini-kpi"><span>Avg Since Upload</span><b>${exact(v.vph||0)}/h</b></div>
     <div class="mini-kpi"><span>Exact Likes</span><b>${exact(v.likes||0)}</b></div>
     <div class="mini-kpi"><span>Like-to-View Ratio</span><b>${likeRate}%</b></div>
-    <div class="mini-kpi"><span>Outlier Score</span><b>${v.score}x</b></div>
+    <div class="mini-kpi"><span>Outlier Score</span><b>${v.score ?? 1}x</b></div>
   `;
 
   const snaps=(D.snapshots?.[id]||[]).slice(-60);
@@ -637,28 +709,14 @@ async function sync(manual=false){
   if(manual)btn.classList.add("spinning");
   try{
     D=await fetchData();
-    const sel=$("#chSelect");
-    const pinned=localStorage.getItem("my_default_channel");
-    if(!curCh){
-      const match=D.channels.find(c=>c.name===pinned)
-        ||D.channels.find(c=>/y2k|torllz|trollz/i.test(c.name+c.title))
-        ||D.channels[0];
-      curCh=match?.name||"";
-    }
-    sel.innerHTML=D.channels.map(c=>`<option value="${esc(c.name)}" ${c.name===curCh?"selected":""}>${esc(c.title||c.name)}</option>`).join("");
     render();
   }catch(e){
-    $("#mainWrap").innerHTML='<div class="card" style="text-align:center;padding:40px"><h2>Waiting for analytics data</h2><p style="color:var(--mute)">Make sure <code>data.json</code> or <code>data.enc.json</code> exists in the root directory.</p></div>';
+    $("#mainWrap").innerHTML=`<div class="card" style="text-align:center;padding:40px"><h2>Waiting for channel ID JSON</h2><p style="color:var(--mute)">Create <code>${esc(CHANNEL_ID_JSON)}</code> with <code>{"channelId":"UC..."}</code> next to this page and click refresh.</p></div>`;
   }finally{
     setTimeout(()=>btn.classList.remove("spinning"),450);
   }
 }
 
-$("#chSelect").onchange=e=>{curCh=e.target.value;render()};
-$("#pinBtn").onclick=()=>{
-  localStorage.setItem("my_default_channel",curCh);
-  render();
-};
 $("#refreshBtn").onclick=()=>sync(true);
 $("#vSearch").oninput=render;
 
