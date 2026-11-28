@@ -5,6 +5,8 @@ on:
     paths:
       - "data.json"
       - "build_enc_data.py"
+  schedule:
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,6 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -36,10 +40,34 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.enc.json
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update encrypted radar data [skip ci]"
-            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
-            git push
-          else
+          if git diff --staged --quiet; then
             echo "No changes to data.enc.json"
+            exit 0
           fi
+
+          git commit -m "chore: update encrypted radar data [skip ci]"
+
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            if git rebase "origin/${GITHUB_REF_NAME}"; then
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                exit 0
+              fi
+            else
+              # If data.enc.json conflicted during rebase, keep our newly generated version
+              git checkout --ours data.enc.json 2>/dev/null || true
+              git add data.enc.json
+              GIT_EDITOR=true git rebase --continue || {
+                git rebase --abort
+                git reset --soft HEAD~1
+                git fetch origin "${GITHUB_REF_NAME}"
+                git reset --hard "origin/${GITHUB_REF_NAME}"
+                python build_enc_data.py
+                git add data.enc.json
+                git commit -m "chore: update encrypted radar data [skip ci]"
+              }
+            fi
+            sleep 2
+          done
+
+          git push origin "HEAD:${GITHUB_REF_NAME}"
