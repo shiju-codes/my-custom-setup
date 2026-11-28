@@ -1,0 +1,30 @@
+name: Gemini Channel Growth Coach
+
+on:
+  schedule:
+    - cron: "30 12 * * *" # Runs daily at 6:00 PM IST
+  workflow_dispatch:
+
+jobs:
+  analyze-channel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run Gemini channel audit & send to Telegram
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MY_CHANNEL_ID: ${{ secrets.MY_CHANNEL_ID }}
+        run: python analyze_my_channel.py
