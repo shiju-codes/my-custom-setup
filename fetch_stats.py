@@ -14,9 +14,7 @@ TG_CHAT_ID = os.environ["TG_CHAT_ID"]
 # Replace with actual Channel IDs (UC...)
 # Tip: Resolve @handle via https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=@handle&key=API_KEY
 CHANNELS = {
-    "Reference Creator 1": "UC_REPLACE_ME_1",
-    "Competitor 2": "UC_REPLACE_ME_2",
-    "Competitor 3": "UC_REPLACE_ME_3",
+    "Reference Creator 1": "UC-efdZRoOp_r7ZwjNnwnDyQ"
 }
 
 # Viral & Outlier thresholds
